@@ -136,7 +136,12 @@ class TaskSchedulerViewModel {
     }
 
     /// 手动触发执行：Shell/Python 走脚本引擎，HTTP 走请求引擎，全程落库。
+    /// 视图层可能持有编辑前的过期副本，这里始终按 id 从任务表取最新定义执行。
     func runTask(_ task: TaskModel) {
+        guard let task = tasks.first(where: { $0.id == task.id }) else {
+            errorMessage = "任务不存在或已删除，无法执行"
+            return
+        }
         let execution = startExecution(for: task, triggerSource: "manual")
         let startedAt = Date()
 

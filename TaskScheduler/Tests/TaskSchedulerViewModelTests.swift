@@ -104,4 +104,38 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         XCTAssertNotNil(execution.finishedAt)
         XCTAssertGreaterThan(execution.durationSeconds, 0)
     }
+
+    /// 复现用户报告的 bug：编辑保存后，视图层用旧对象触发执行，必须执行最新定义
+    func testRunTaskUsesLatestTaskDefinition() throws {
+        let (vm, _) = try makeViewModel()
+        let task = TaskModel(name: "编辑后执行", type: .shell, command: "echo old-content", trigger: .manual)
+        vm.createTask(task)
+
+        var edited = task
+        edited.command = "echo new-content"
+        vm.updateTask(edited)
+
+        // 故意传入编辑前的旧副本（模拟视图层持有过期对象）
+        vm.runTask(task)
+
+        let completed = expectation(description: "execution completes")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { completed.fulfill() }
+        wait(for: [completed], timeout: 5)
+
+        XCTAssertEqual(vm.executions.first?.status, .success)
+        let output = vm.executions.first?.output ?? ""
+        XCTAssertTrue(output.contains("new-content"))
+        XCTAssertFalse(output.contains("old-content"))
+    }
+
+    func testRunTaskDeletedTaskRefuses() throws {
+        let (vm, _) = try makeViewModel()
+        let task = TaskModel(name: "将删除", type: .shell, command: "echo hi", trigger: .manual)
+        vm.createTask(task)
+        vm.deleteTask(task)
+
+        vm.runTask(task)
+        XCTAssertTrue(vm.executions.isEmpty)
+        XCTAssertNotNil(vm.errorMessage)
+    }
 }
