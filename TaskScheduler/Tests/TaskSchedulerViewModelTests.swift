@@ -69,19 +69,17 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         XCTAssertTrue(try db.fetchExecutions(limit: 10).isEmpty)
     }
 
-    func testRunTaskRunningRecordPersists() throws {
+    func testRunTaskRunningRecordInterruptedOnRestart() throws {
         let (vm, db) = try makeViewModel()
-        var task = TaskModel(name: "长任务", type: .shell, command: "sleep 30", trigger: .manual)
-        task.timeoutSeconds = 60
-        vm.createTask(task)
+        vm.createTask(makeSleepTask(name: "长任务"))
 
         vm.runTask(vm.tasks[0])
         XCTAssertEqual(vm.executions.first?.status, .running)
         XCTAssertEqual(vm.executions.first?.triggerSource, "manual")
 
-        // 运行中的记录在重启后仍可加载（后台 sleep 30 尚未结束）
+        // 模拟重启：上次会话残留的运行记录会被标记为中断失败（进程已不存在）
         let relaunched = TaskSchedulerViewModel(database: db)
-        XCTAssertEqual(relaunched.executions.first?.status, .running)
+        XCTAssertEqual(relaunched.executions.first?.status, .failed)
     }
 
     func testRunTaskExecutesRealScriptAndRecordsResult() throws {
@@ -137,5 +135,62 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         vm.runTask(task)
         XCTAssertTrue(vm.executions.isEmpty)
         XCTAssertNotNil(vm.errorMessage)
+    }
+
+    // MARK: - 并发控制（T6）
+
+    private func makeSleepTask(name: String) -> TaskModel {
+        var task = TaskModel(name: name, type: .shell, command: "sleep 5", trigger: .manual)
+        task.timeoutSeconds = 30
+        return task
+    }
+
+    func testSameTaskSecondTriggerRejectedWhileRunning() throws {
+        let (vm, _) = try makeViewModel()
+        vm.createTask(makeSleepTask(name: "长任务"))
+
+        vm.runTask(vm.tasks[0])
+        XCTAssertEqual(vm.executions.count, 1)
+        XCTAssertEqual(vm.executions.first?.status, .running)
+
+        vm.runTask(vm.tasks[0])
+        XCTAssertEqual(vm.executions.count, 1, "运行中的任务不应产生第二条执行记录")
+        XCTAssertNotNil(vm.errorMessage, "拒绝触发时应提示用户")
+    }
+
+    func testSameTaskConcurrentAllowedWhenSettingEnabled() throws {
+        let (vm, _) = try makeViewModel()
+        vm.settings.allowConcurrentExecution = true
+        vm.createTask(makeSleepTask(name: "可并发任务"))
+
+        vm.runTask(vm.tasks[0])
+        vm.runTask(vm.tasks[0])
+        XCTAssertEqual(vm.executions.count, 2)
+        XCTAssertEqual(vm.executions.filter { $0.status == .running }.count, 2)
+    }
+
+    func testDifferentTasksRunInParallel() throws {
+        let (vm, _) = try makeViewModel()
+        vm.createTask(makeSleepTask(name: "任务A"))
+        vm.createTask(makeSleepTask(name: "任务B"))
+
+        vm.runTask(vm.tasks[1])
+        vm.runTask(vm.tasks[0])
+        XCTAssertEqual(vm.executions.filter { $0.status == .running }.count, 2)
+    }
+
+    func testStaleRunningExecutionsMarkedFailedOnRestart() throws {
+        let db = try DatabaseManager(inMemory: true)
+        let first = TaskSchedulerViewModel(database: db)
+        first.createTask(TaskModel(name: "中断任务", type: .shell, command: "echo", trigger: .manual))
+        // 直接落一条 running 记录，模拟上次会话退出时执行被打断
+        try db.saveExecution(
+            ExecutionModel(
+                taskId: first.tasks[0].id, taskName: "中断任务",
+                status: .running, triggerSource: "manual", startedAt: Date()))
+
+        let relaunched = TaskSchedulerViewModel(database: db)
+        XCTAssertEqual(relaunched.executions.first?.status, .failed)
+        XCTAssertTrue(relaunched.executions.first?.errorOutput?.contains("中断") == true)
     }
 }

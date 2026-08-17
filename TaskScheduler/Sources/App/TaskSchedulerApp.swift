@@ -35,5 +35,43 @@ struct MainContentView: View {
         }
         .frame(minWidth: 900, minHeight: 600)
         .background(theme.background)
+        .overlay(alignment: .top) {
+            if let message = viewModel.errorMessage {
+                ErrorToast(message: message)
+                    .padding(.top, DesignToken.Spacing.space4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                            withAnimation(DesignToken.Motion.hover) {
+                                if viewModel.errorMessage == message {
+                                    viewModel.errorMessage = nil
+                                }
+                            }
+                        }
+                    }
+            }
+        }
+        .animation(DesignToken.Motion.hover, value: viewModel.errorMessage)
+    }
+}
+
+/// 顶部轻提示：展示 ViewModel 的 errorMessage，自动消失
+struct ErrorToast: View {
+    let message: String
+    @Environment(\.themeColors) var theme
+
+    var body: some View {
+        HStack(spacing: DesignToken.Spacing.space2) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 14))
+                .foregroundColor(DesignToken.Colors.statusWarning)
+            Text(message)
+                .font(DesignToken.Typography.uiFont(size: 13))
+                .foregroundColor(theme.textPrimary)
+                .lineLimit(2)
+        }
+        .padding(.horizontal, DesignToken.Spacing.space4)
+        .padding(.vertical, DesignToken.Spacing.space3)
+        .liquidGlassCard(cornerRadius: DesignToken.Radius.lg)
     }
 }

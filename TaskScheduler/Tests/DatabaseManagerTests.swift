@@ -171,4 +171,34 @@ final class DatabaseManagerTests: XCTestCase {
         XCTAssertTrue(try db.fetchTasks().isEmpty)
         XCTAssertTrue(try db.fetchExecutions(taskId: task.id).isEmpty)
     }
+
+    func testFetchRunningExecution() throws {
+        let task = makeTask()
+        try db.saveTask(task)
+        try db.saveExecution(makeExecution(taskId: task.id, status: .running))
+        try db.saveExecution(makeExecution(taskId: task.id, status: .success))
+
+        let running = try db.fetchRunningExecution(taskId: task.id)
+        XCTAssertEqual(running?.status, .running)
+    }
+
+    func testInterruptRunningExecutions() throws {
+        let task = makeTask()
+        try db.saveTask(task)
+        try db.saveExecution(makeExecution(taskId: task.id, status: .running))
+        try db.saveExecution(makeExecution(taskId: task.id, status: .success))
+
+        let interrupted = try db.interruptRunningExecutions()
+        XCTAssertEqual(interrupted, 1)
+
+        let executions = try db.fetchExecutions(taskId: task.id)
+        XCTAssertEqual(executions.filter { $0.status == .failed }.count, 1)
+        XCTAssertEqual(executions.filter { $0.status == .success }.count, 1)
+        let failed = try XCTUnwrap(executions.first { $0.status == .failed })
+        XCTAssertTrue(failed.errorOutput?.contains("中断") == true)
+        XCTAssertNotNil(failed.finishedAt)
+
+        // 无 running 记录时幂等
+        XCTAssertEqual(try db.interruptRunningExecutions(), 0)
+    }
 }

@@ -157,4 +157,27 @@ final class DatabaseManager {
                 .fetchAll(db)
         }
     }
+
+    /// 某任务当前是否有运行中的执行
+    func fetchRunningExecution(taskId: UUID) throws -> ExecutionModel? {
+        try dbQueue.read { db in
+            try ExecutionModel
+                .filter(Column("task_id") == taskId && Column("status") == ExecutionStatus.running.rawValue)
+                .fetchOne(db)
+        }
+    }
+
+    /// 应用重启时调用：上次会话残留的 running 记录已无进程依附，标记为失败
+    @discardableResult
+    func interruptRunningExecutions() throws -> Int {
+        try dbQueue.write { db in
+            try ExecutionModel
+                .filter(Column("status") == ExecutionStatus.running.rawValue)
+                .updateAll(db, [
+                    Column("status").set(to: ExecutionStatus.failed.rawValue),
+                    Column("error_output").set(to: "应用退出时执行被中断，结果未记录"),
+                    Column("finished_at").set(to: Date()),
+                ])
+        }
+    }
 }

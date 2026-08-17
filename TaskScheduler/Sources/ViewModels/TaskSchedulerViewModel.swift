@@ -35,6 +35,10 @@ class TaskSchedulerViewModel {
             self.database = nil
             errorMessage = "无法打开本地数据库，本次会话的数据不会保存"
         }
+        // 上次会话退出时仍在运行的记录已无进程依附，标记为中断失败
+        if let database {
+            _ = try? database.interruptRunningExecutions()
+        }
         reloadData()
     }
 
@@ -137,9 +141,16 @@ class TaskSchedulerViewModel {
 
     /// 手动触发执行：Shell/Python 走脚本引擎，HTTP 走请求引擎，全程落库。
     /// 视图层可能持有编辑前的过期副本，这里始终按 id 从任务表取最新定义执行。
+    /// 并发规则：不同任务并行；同一任务默认同时只允许一个实例，
+    /// settings.allowConcurrentExecution 为 true 时放行。
     func runTask(_ task: TaskModel) {
         guard let task = tasks.first(where: { $0.id == task.id }) else {
             errorMessage = "任务不存在或已删除，无法执行"
+            return
+        }
+        if !settings.allowConcurrentExecution,
+           let running = (try? database?.fetchRunningExecution(taskId: task.id)) ?? nil {
+            errorMessage = "任务「\(task.name)」正在执行中（\(running.startedAt.map { Self.timeFormatter.string(from: $0) } ?? "刚刚")开始），已忽略本次触发"
             return
         }
         let execution = startExecution(for: task, triggerSource: "manual")
@@ -254,4 +265,10 @@ class TaskSchedulerViewModel {
             return d1 > d2
         }
     }
+
+    private static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
 }
