@@ -1,0 +1,17 @@
+# Build artifacts
+TaskScheduler/build/
+
+# Xcode user data
+xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# DerivedData
+DerivedData/
+
+# macOS
+.DS_Store
+
+# Swift Package Manager
+.build/
+.swiftpm/

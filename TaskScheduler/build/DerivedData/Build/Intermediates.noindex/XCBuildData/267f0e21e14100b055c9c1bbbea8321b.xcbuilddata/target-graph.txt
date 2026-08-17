@@ -1,2 +1,0 @@
-Target dependency graph (1 target)
-Target 'TaskScheduler' in project 'TaskScheduler' (no dependencies)
