@@ -15,6 +15,7 @@
 		246AA715F74185901044552B /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = F4718E753F76A7CDD266A2E1 /* GRDB */; };
 		2AAE49E8D5C6755B45B69400 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF71F4693032867C67396D0 /* TaskListView.swift */; };
 		2BC77BAEDC5D9483FF16BC46 /* TaskSchedulerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */; };
+		626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */; };
 		62741B0DE7571420839FC486 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */; };
 		711798754F1DF6A117AFEDA8 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 530389C0CEA2AD188852525B /* GRDB */; };
 		766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E77340677B99FBADA92A336 /* DetailContentView.swift */; };
@@ -38,6 +39,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedulerViewModelTests.swift; sourceTree = "<group>"; };
 		1E77340677B99FBADA92A336 /* DetailContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailContentView.swift; sourceTree = "<group>"; };
 		20887DB0AFA9FAF24A3E3EDF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		2643C71E697562DC581D3301 /* TaskSchedulerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedulerApp.swift; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 			isa = PBXGroup;
 			children = (
 				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
+				0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -292,6 +295,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
+				626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

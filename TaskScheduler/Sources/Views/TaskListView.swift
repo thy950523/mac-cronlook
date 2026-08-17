@@ -94,10 +94,5 @@ struct TaskListView: View {
         } message: {
             Text("确定要删除任务「\(taskToDelete?.name ?? "")」吗？此操作不可撤销。")
         }
-        .onAppear {
-            if viewModel.tasks.isEmpty {
-                viewModel.loadSampleData()
-            }
-        }
     }
 }

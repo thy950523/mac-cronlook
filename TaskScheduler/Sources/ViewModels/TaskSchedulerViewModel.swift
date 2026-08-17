@@ -12,14 +12,30 @@ class TaskSchedulerViewModel {
     var isLoading = false
     var mcpConnected = true
     var mcpConnectedClients = 2
+    /// 最近一次数据库错误（保存失败时记录，供 UI 展示）
+    var errorMessage: String?
 
     var selectedSidebarItem: SidebarItem = .tasks
+
+    private let database: DatabaseManager?
 
     enum SidebarItem: String, CaseIterable {
         case tasks = "任务"
         case executions = "历史"
         case settings = "设置"
         case mcpStatus = "MCP"
+    }
+
+    init(database: DatabaseManager? = nil) {
+        if let database {
+            self.database = database
+        } else if let created = try? DatabaseManager() {
+            self.database = created
+        } else {
+            self.database = nil
+            errorMessage = "无法打开本地数据库，本次会话的数据不会保存"
+        }
+        reloadData()
     }
 
     // MARK: - Computed
@@ -43,100 +59,17 @@ class TaskSchedulerViewModel {
         return successes / Double(completed.count) * 100
     }
 
-    // MARK: - Sample Data
+    // MARK: - Data Loading
 
-    func loadSampleData() {
-        tasks = [
-            TaskModel(
-                name: "定时抓取天气数据",
-                description: "每天定时抓取北京天气信息",
-                type: .shell,
-                command: "curl -s https://wttr.in/Beijing?format=3",
-                scriptInterpreter: "bash",
-                trigger: .cron,
-                cronExpression: "*/15 * * * *",
-                enabled: true
-            ),
-            TaskModel(
-                name: "API 健康检查",
-                description: "检查核心 API 可用性",
-                type: .http,
-                url: "https://api.example.com/health",
-                method: "GET",
-                trigger: .manual,
-                enabled: true
-            ),
-            TaskModel(
-                name: "旧数据清理脚本",
-                description: "清理 30 天前的临时文件",
-                type: .python,
-                command: "import os\nimport time\n# cleanup logic here",
-                scriptInterpreter: "python3",
-                trigger: .cron,
-                cronExpression: "0 2 * * *",
-                enabled: false
-            ),
-            TaskModel(
-                name: "每日报告生成",
-                description: "生成业务数据日报",
-                type: .shell,
-                command: "python3 /scripts/generate_report.py",
-                scriptInterpreter: "bash",
-                trigger: .cron,
-                cronExpression: "0 9 * * 1-5",
-                enabled: true
-            )
-        ]
-
-        let calendar = Calendar.current
-        let now = Date()
-
-        executions = [
-            ExecutionModel(
-                taskId: tasks[0].id,
-                taskName: "定时抓取天气数据",
-                status: .success,
-                triggerSource: "cron",
-                startedAt: calendar.date(byAdding: .minute, value: -15, to: now),
-                finishedAt: calendar.date(byAdding: .minute, value: -14, to: now),
-                durationSeconds: 2.1,
-                exitCode: 0,
-                output: "Beijing: +28°C, Partly cloudy, Wind 12 km/h"
-            ),
-            ExecutionModel(
-                taskId: tasks[0].id,
-                taskName: "定时抓取天气数据",
-                status: .success,
-                triggerSource: "cron",
-                startedAt: calendar.date(byAdding: .minute, value: -30, to: now),
-                finishedAt: calendar.date(byAdding: .minute, value: -29, to: now),
-                durationSeconds: 1.8,
-                exitCode: 0,
-                output: "Beijing: +27°C, Clear, Wind 8 km/h"
-            ),
-            ExecutionModel(
-                taskId: tasks[1].id,
-                taskName: "API 健康检查",
-                status: .failed,
-                triggerSource: "manual",
-                startedAt: calendar.date(byAdding: .minute, value: -45, to: now),
-                finishedAt: calendar.date(byAdding: .minute, value: -44, to: now),
-                durationSeconds: 1.2,
-                exitCode: 1,
-                errorOutput: "curl: (7) Failed to connect to api.example.com port 443"
-            ),
-            ExecutionModel(
-                taskId: tasks[0].id,
-                taskName: "定时抓取天气数据",
-                status: .failed,
-                triggerSource: "cron",
-                startedAt: calendar.date(byAdding: .hour, value: -1, to: now),
-                finishedAt: calendar.date(byAdding: .hour, value: -1, to: now),
-                durationSeconds: 5.0,
-                exitCode: 1,
-                errorOutput: "curl: (6) Could not resolve host: wttr.in"
-            )
-        ]
+    /// 从数据库重新加载任务与执行记录（启动时调用）
+    func reloadData() {
+        guard let database else { return }
+        do {
+            tasks = try database.fetchTasks()
+            executions = try database.fetchExecutions(limit: 200)
+        } catch {
+            errorMessage = "加载数据失败：\(error.localizedDescription)"
+        }
     }
 
     // MARK: - Actions
@@ -145,49 +78,90 @@ class TaskSchedulerViewModel {
         var newTask = task
         newTask.createdAt = Date()
         newTask.updatedAt = Date()
-        tasks.append(newTask)
+        do {
+            try database?.saveTask(newTask)
+            // 列表按创建时间倒序，新任务插到最前，与 reloadData 的排序保持一致
+            tasks.insert(newTask, at: 0)
+        } catch {
+            errorMessage = "保存任务失败：\(error.localizedDescription)"
+        }
     }
 
     func updateTask(_ task: TaskModel) {
-        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
-            var updated = task
-            updated.updatedAt = Date()
-            tasks[index] = updated
+        var updated = task
+        updated.updatedAt = Date()
+        do {
+            try database?.saveTask(updated)
+            if let index = tasks.firstIndex(where: { $0.id == updated.id }) {
+                tasks[index] = updated
+            } else {
+                tasks.insert(updated, at: 0)
+            }
+            if selectedTask?.id == updated.id {
+                selectedTask = updated
+            }
+        } catch {
+            errorMessage = "保存任务失败：\(error.localizedDescription)"
         }
     }
 
     func deleteTask(_ task: TaskModel) {
-        tasks.removeAll { $0.id == task.id }
-        executions.removeAll { $0.taskId == task.id }
-        if selectedTask?.id == task.id {
-            selectedTask = nil
+        do {
+            // 执行记录由数据库外键级联删除
+            try database?.deleteTask(id: task.id)
+            tasks.removeAll { $0.id == task.id }
+            executions.removeAll { $0.taskId == task.id }
+            if selectedTask?.id == task.id {
+                selectedTask = nil
+            }
+        } catch {
+            errorMessage = "删除任务失败：\(error.localizedDescription)"
         }
     }
 
     func toggleTaskEnabled(_ task: TaskModel) {
-        if let index = tasks.firstIndex(where: { $0.id == task.id }) {
-            tasks[index].enabled.toggle()
-            tasks[index].updatedAt = Date()
+        guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
+        var updated = tasks[index]
+        updated.enabled.toggle()
+        updated.updatedAt = Date()
+        do {
+            try database?.saveTask(updated)
+            tasks[index] = updated
+            if selectedTask?.id == updated.id {
+                selectedTask = updated
+            }
+        } catch {
+            errorMessage = "更新任务失败：\(error.localizedDescription)"
         }
     }
 
+    /// 手动触发执行。真实执行引擎（T4/T5）就绪前仍为模拟结果，但记录会持久化。
     func runTask(_ task: TaskModel) {
-        let execution = ExecutionModel(
+        var execution = ExecutionModel(
             taskId: task.id,
             taskName: task.name,
             status: .running,
             triggerSource: "manual",
             startedAt: Date()
         )
+        do {
+            try database?.saveExecution(execution)
+        } catch {
+            errorMessage = "记录执行失败：\(error.localizedDescription)"
+        }
         executions.insert(execution, at: 0)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            if let index = self?.executions.firstIndex(where: { $0.id == execution.id }) {
-                self?.executions[index].status = .success
-                self?.executions[index].finishedAt = Date()
-                self?.executions[index].exitCode = 0
-                self?.executions[index].output = "Task executed successfully"
-            }
+            guard let self,
+                  let index = self.executions.firstIndex(where: { $0.id == execution.id })
+            else { return }
+            execution.status = .success
+            execution.finishedAt = Date()
+            execution.exitCode = 0
+            execution.output = "Task executed successfully"
+            execution.durationSeconds = 2.0
+            self.executions[index] = execution
+            _ = try? self.database?.saveExecution(execution)
         }
     }
 
