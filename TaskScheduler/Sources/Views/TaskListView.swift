@@ -25,22 +25,14 @@ struct TaskListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack {
-                Text("任务")
-                    .font(DesignToken.Typography.uiFont(size: 28, weight: .bold))
-                    .foregroundColor(theme.textPrimary)
-
-                Spacer()
-
-                ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
-
+            PageHeader("任务", themeManager: themeManager) {
                 PrimaryButton("新建任务", icon: "plus") {
                     showNewTask = true
                 }
             }
-            .liquidGlassNavigationBar(height: 60)
-            .padding(.horizontal, DesignToken.Spacing.space6)
-            .padding(.vertical, DesignToken.Spacing.space4)
+            .padding(.horizontal, DesignToken.Spacing.space5)
+            .padding(.top, DesignToken.Spacing.space4)
+            .padding(.bottom, DesignToken.Spacing.space4)
 
             // Search and filters
             HStack(spacing: DesignToken.Spacing.space3) {
@@ -51,9 +43,6 @@ struct TaskListView: View {
             }
             .padding(.horizontal, DesignToken.Spacing.space6)
             .padding(.bottom, DesignToken.Spacing.space4)
-
-            Divider()
-                .background(theme.borderSubtle.opacity(0.5))
 
             // Task list
             if filteredTasks.isEmpty {

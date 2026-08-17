@@ -73,9 +73,15 @@ enum DesignToken {
         static let statusPending = Color(hex: "8E8E93")
         static let statusDisabled = Color(hex: "48484A")
 
-        static let typeScript = Color(hex: "D4A800")
+        static let typeScript = Color(hex: "98989D")
         static let typePython = Color(hex: "3776AB")
         static let typeHTTP = Color(hex: "30D158")
+
+        static let brandGradient = LinearGradient(
+            colors: [Color(hex: "0A84FF"), Color(hex: "5E5CE6")],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 
     // MARK: Spacing
@@ -97,6 +103,14 @@ enum DesignToken {
         static let md: CGFloat = 12
         static let lg: CGFloat = 16
         static let xl: CGFloat = 20
+    }
+
+    // MARK: Motion
+    enum Motion {
+        static let hover = Animation.easeInOut(duration: 0.15)
+        static let press = Animation.spring(response: 0.3, dampingFraction: 0.6)
+        static let selection = Animation.spring(response: 0.35, dampingFraction: 0.8)
+        static let expand = Animation.spring(response: 0.4, dampingFraction: 0.85)
     }
 
     // MARK: Typography

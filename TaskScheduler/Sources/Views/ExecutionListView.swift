@@ -36,22 +36,14 @@ struct ExecutionListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            HStack {
-                Text("执行历史")
-                    .font(DesignToken.Typography.uiFont(size: 28, weight: .bold))
-                    .foregroundColor(theme.textPrimary)
-
-                Spacer()
-
-                ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
-
+            PageHeader("执行历史", themeManager: themeManager) {
                 SecondaryButton("清理记录") {
                     showCleanupAlert = true
                 }
             }
-            .liquidGlassNavigationBar(height: 60)
-            .padding(.horizontal, DesignToken.Spacing.space6)
-            .padding(.vertical, DesignToken.Spacing.space4)
+            .padding(.horizontal, DesignToken.Spacing.space5)
+            .padding(.top, DesignToken.Spacing.space4)
+            .padding(.bottom, DesignToken.Spacing.space4)
 
             // Filters
             HStack(spacing: DesignToken.Spacing.space3) {
@@ -97,9 +89,6 @@ struct ExecutionListView: View {
             }
             .padding(.horizontal, DesignToken.Spacing.space6)
             .padding(.bottom, DesignToken.Spacing.space4)
-
-            Divider()
-                .background(theme.borderSubtle.opacity(0.5))
 
             // Content
             if filteredExecutions.isEmpty {
@@ -151,6 +140,7 @@ struct ExecutionListView: View {
 struct FilterChip: View {
     let title: String
     let icon: String
+    @State private var isHovered = false
     @Environment(\.themeColors) var theme
 
     var body: some View {
@@ -162,14 +152,21 @@ struct FilterChip: View {
             Image(systemName: "chevron.down")
                 .font(.system(size: 10))
         }
-        .foregroundColor(theme.textSecondary)
+        .foregroundColor(isHovered ? theme.textPrimary : theme.textSecondary)
         .padding(.horizontal, DesignToken.Spacing.space3)
         .padding(.vertical, DesignToken.Spacing.space2)
-        .background(theme.surfacePrimary)
+        .background(
+            theme.surfaceSecondary.opacity(isHovered ? 0.8 : 0.4)
+        )
         .clipShape(Capsule())
         .overlay(
             Capsule()
-                .stroke(theme.borderSubtle, lineWidth: 0.5)
+                .stroke(isHovered ? theme.accent.opacity(0.5) : theme.borderSubtle, lineWidth: 1)
         )
+        .animation(DesignToken.Motion.hover, value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .handCursor()
     }
 }

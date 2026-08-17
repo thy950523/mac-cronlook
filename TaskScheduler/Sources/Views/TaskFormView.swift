@@ -36,6 +36,7 @@ struct TaskFormView: View {
     @State private var retryCount: String = "0"
     @State private var retryInterval: String = "60"
     @State private var showAdvanced = false
+    @State private var showCronHelp = false
 
     var isEdit: Bool {
         if case .edit = mode { return true }
@@ -71,7 +72,9 @@ struct TaskFormView: View {
                                 type: type,
                                 isSelected: taskType == type
                             ) {
-                                taskType = type
+                                withAnimation(DesignToken.Motion.selection) {
+                                    taskType = type
+                                }
                             }
                         }
                     }
@@ -113,7 +116,9 @@ struct TaskFormView: View {
                                 type: t,
                                 isSelected: trigger == t
                             ) {
-                                trigger = t
+                                withAnimation(DesignToken.Motion.selection) {
+                                    trigger = t
+                                }
                             }
                         }
                     }
@@ -130,15 +135,30 @@ struct TaskFormView: View {
                                 Spacer()
 
                                 Button {
+                                    showCronHelp.toggle()
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: "questionmark.circle")
                                         Text("帮助")
                                     }
                                     .font(DesignToken.Typography.uiFont(size: 12))
-                                    .foregroundColor(DesignToken.Colors.statusRunning)
+                                    .foregroundColor(theme.accent)
+                                    .padding(.horizontal, DesignToken.Spacing.space2)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                            .fill(showCronHelp ? theme.accent.opacity(0.12) : Color.clear)
+                                    )
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(PressableButtonStyle(pressedScale: 0.95))
+                                .popover(isPresented: $showCronHelp, arrowEdge: .bottom) {
+                                    CronHelpPopover { expression in
+                                        withAnimation(DesignToken.Motion.selection) {
+                                            cronExpression = expression
+                                        }
+                                        showCronHelp = false
+                                    }
+                                }
                             }
 
                             TextField("*/15 * * * *", text: $cronExpression)
@@ -171,9 +191,9 @@ struct TaskFormView: View {
                     } label: {
                         Text("展开高级设置")
                             .font(DesignToken.Typography.uiFont(size: 14))
-                            .foregroundColor(DesignToken.Colors.statusRunning)
+                            .foregroundColor(theme.accent)
                     }
-                    .tint(DesignToken.Colors.statusRunning)
+                    .tint(theme.accent)
 
                     Toggle(isOn: $enabled) {
                         HStack(spacing: DesignToken.Spacing.space2) {
@@ -184,7 +204,7 @@ struct TaskFormView: View {
                                 .foregroundColor(theme.textPrimary)
                         }
                     }
-                    .tint(DesignToken.Colors.statusSuccess)
+                    .tint(theme.accent)
                     .padding(.top, DesignToken.Spacing.space2)
                 }
                 .padding(DesignToken.Spacing.space6)
@@ -309,6 +329,7 @@ struct TaskTypeSelector: View {
     let type: TaskType
     let isSelected: Bool
     let action: () -> Void
+    @State private var isHovered = false
     @Environment(\.themeColors) var theme
 
     var body: some View {
@@ -319,17 +340,26 @@ struct TaskTypeSelector: View {
                 Text(type.displayName)
                     .font(DesignToken.Typography.uiFont(size: 13, weight: .medium))
             }
-            .foregroundColor(isSelected ? type.color : theme.textSecondary)
+            .foregroundColor(isSelected ? type.color : (isHovered ? theme.textPrimary : theme.textSecondary))
             .padding(DesignToken.Spacing.space4)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? type.color.opacity(0.15) : theme.surfacePrimary.opacity(0.6))
-            .liquidGlassCard()
+            .scaleEffect(isHovered && !isSelected ? 1.02 : 1)
+            .background(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.lg)
+                    .fill(isSelected ? type.color.opacity(0.15) : (isHovered ? theme.surfaceSecondary.opacity(0.6) : theme.surfacePrimary.opacity(0.6)))
+            )
+            .liquidGlassCard(interactive: !isSelected)
             .overlay {
                 RoundedRectangle(cornerRadius: DesignToken.Radius.lg)
                     .stroke(isSelected ? type.color : theme.borderSubtle, lineWidth: isSelected ? 2 : 1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
     }
 }
 
@@ -337,6 +367,7 @@ struct TriggerTypeSelector: View {
     let type: TriggerType
     let isSelected: Bool
     let action: () -> Void
+    @State private var isHovered = false
     @Environment(\.themeColors) var theme
 
     var body: some View {
@@ -347,17 +378,23 @@ struct TriggerTypeSelector: View {
                 Text(type.displayName)
                     .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
             }
-            .foregroundColor(isSelected ? DesignToken.Colors.statusRunning : theme.textSecondary)
+            .foregroundColor(isSelected ? theme.accent : (isHovered ? theme.textPrimary : theme.textSecondary))
             .padding(.horizontal, DesignToken.Spacing.space4)
             .padding(.vertical, DesignToken.Spacing.space3)
-            .background(isSelected ? DesignToken.Colors.statusRunning.opacity(0.12) : theme.surfacePrimary.opacity(0.6))
+            .scaleEffect(isHovered && !isSelected ? 1.02 : 1)
+            .background(isSelected ? theme.accent.opacity(0.12) : (isHovered ? theme.surfaceSecondary.opacity(0.6) : theme.surfacePrimary.opacity(0.6)))
             .clipShape(Capsule())
             .overlay(
                 Capsule()
-                    .stroke(isSelected ? DesignToken.Colors.statusRunning : theme.borderSubtle, lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? theme.accent : theme.borderSubtle, lineWidth: isSelected ? 2 : 1)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
     }
 }
 
@@ -449,6 +486,78 @@ struct PickerFormField: View {
                 )
             }
             .menuStyle(.borderlessButton)
+        }
+    }
+}
+
+/// Reference popover for the cron expression field — click a row to fill it in.
+struct CronHelpPopover: View {
+    let onSelect: (String) -> Void
+    @Environment(\.themeColors) var theme
+
+    private let examples: [(String, String)] = [
+        ("*/15 * * * *", "每 15 分钟"),
+        ("0 * * * *", "每小时整点"),
+        ("0 */2 * * *", "每 2 小时"),
+        ("0 9 * * *", "每天 9:00"),
+        ("0 9 * * 1-5", "工作日 9:00"),
+        ("30 18 * * 0", "每周日 18:30"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignToken.Spacing.space2) {
+            Text("常用 Cron 表达式")
+                .font(DesignToken.Typography.uiFont(size: 13, weight: .semibold))
+                .foregroundColor(theme.textPrimary)
+
+            Text("格式：分 时 日 月 周，点击示例直接填入")
+                .font(DesignToken.Typography.uiFont(size: 11))
+                .foregroundColor(theme.textTertiary)
+
+            Divider().background(theme.borderSubtle)
+
+            ForEach(examples, id: \.0) { example in
+                CronExampleRow(expression: example.0, description: example.1) {
+                    onSelect(example.0)
+                }
+            }
+        }
+        .padding(DesignToken.Spacing.space4)
+        .frame(width: 240)
+    }
+}
+
+struct CronExampleRow: View {
+    let expression: String
+    let description: String
+    let action: () -> Void
+    @State private var isHovered = false
+    @Environment(\.themeColors) var theme
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(expression)
+                    .font(DesignToken.Typography.codeFont(size: 12))
+                    .foregroundColor(theme.textPrimary)
+                Spacer()
+                Text(description)
+                    .font(DesignToken.Typography.uiFont(size: 12))
+                    .foregroundColor(theme.textSecondary)
+            }
+            .padding(.horizontal, DesignToken.Spacing.space2)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .fill(isHovered ? theme.accent.opacity(0.1) : Color.clear)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle(pressedScale: 0.98))
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
         }
     }
 }

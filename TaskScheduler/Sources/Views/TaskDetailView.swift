@@ -8,6 +8,8 @@ struct TaskDetailView: View {
     @Bindable var themeManager: ThemeManager
     @State private var showEdit = false
     @State private var showDeleteAlert = false
+    @State private var isBackHovered = false
+    @State private var isViewAllHovered = false
     @Environment(\.themeColors) var theme
 
     var taskExecutions: [ExecutionModel] {
@@ -33,20 +35,30 @@ struct TaskDetailView: View {
             VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
                 // Header
                 HStack {
-                    VStack(alignment: .leading, spacing: DesignToken.Spacing.space1) {
-                        HStack {
+                    VStack(alignment: .leading, spacing: DesignToken.Spacing.space1) {                        HStack {
                             Button {
                                 viewModel.selectedTask = nil
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: "chevron.left")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 12, weight: .semibold))
                                     Text("返回")
                                         .font(DesignToken.Typography.uiFont(size: 14))
                                 }
-                                .foregroundColor(DesignToken.Colors.statusRunning)
+                                .foregroundColor(theme.accent)
+                                .padding(.horizontal, DesignToken.Spacing.space2)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                        .fill(isBackHovered ? theme.accent.opacity(0.1) : Color.clear)
+                                )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableButtonStyle(pressedScale: 0.95))
+                            .onHover { hovering in
+                                withAnimation(DesignToken.Motion.hover) {
+                                    isBackHovered = hovering
+                                }
+                            }
                         }
 
                         Text(task.name)
@@ -68,24 +80,14 @@ struct TaskDetailView: View {
                         SecondaryButton("编辑") {
                             showEdit = true
                         }
-                        Button {
+                        SecondaryButton("删除", tone: .destructive) {
                             showDeleteAlert = true
-                        } label: {
-                            Text("删除")
-                                .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
-                                .foregroundColor(DesignToken.Colors.statusFailed)
-                                .padding(.horizontal, DesignToken.Spacing.space4)
-                                .padding(.vertical, DesignToken.Spacing.space2 + 4)
-                                .background(.clear)
-                                .clipShape(Capsule())
-                                .overlay(
-                                    Capsule()
-                                        .stroke(DesignToken.Colors.statusFailed, lineWidth: 1.5)
-                                )
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, DesignToken.Spacing.space5)
+                .padding(.vertical, DesignToken.Spacing.space3)
+                .liquidGlassCard(cornerRadius: DesignToken.Radius.xl)
 
                 // Stats
                 let runningCount = taskExecutions.filter { $0.status == .running }.count
@@ -167,9 +169,20 @@ struct TaskDetailView: View {
                                 Image(systemName: "arrow.right")
                                     .font(.system(size: 12))
                             }
-                            .foregroundColor(DesignToken.Colors.statusRunning)
+                            .foregroundColor(theme.accent)
+                            .padding(.horizontal, DesignToken.Spacing.space2)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                    .fill(isViewAllHovered ? theme.accent.opacity(0.12) : theme.accent.opacity(0.06))
+                            )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressableButtonStyle(pressedScale: 0.96))
+                        .onHover { hovering in
+                            withAnimation(DesignToken.Motion.hover) {
+                                isViewAllHovered = hovering
+                            }
+                        }
                     }
                 }
 
@@ -233,6 +246,7 @@ struct ConfigRow: View {
 struct ExecutionRow: View {
     let execution: ExecutionModel
     @State private var isExpanded = false
+    @State private var isHovered = false
     @Environment(\.themeColors) var theme
 
     var body: some View {
@@ -261,16 +275,25 @@ struct ExecutionRow: View {
 
                 Image(systemName: "chevron.down")
                     .font(.system(size: 12))
-                    .foregroundColor(theme.textTertiary)
+                    .foregroundColor(isHovered ? theme.textSecondary : theme.textTertiary)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
             }
             .padding(DesignToken.Spacing.space4)
+            .background(
+                theme.textPrimary.opacity(isHovered ? 0.03 : 0)
+            )
             .contentShape(Rectangle())
             .onTapGesture {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(DesignToken.Motion.expand) {
                     isExpanded.toggle()
                 }
             }
+            .onHover { hovering in
+                withAnimation(DesignToken.Motion.hover) {
+                    isHovered = hovering
+                }
+            }
+            .handCursor()
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {

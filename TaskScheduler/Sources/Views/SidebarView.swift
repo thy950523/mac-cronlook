@@ -8,37 +8,33 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Logo area
-            HStack(spacing: 10) {
+            HStack(spacing: DesignToken.Spacing.space3) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
                         .fill(.ultraThinMaterial)
                         .frame(width: 36, height: 36)
 
                     Image(systemName: "clock.badge.checkmark")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(hex: "0A84FF"), Color(hex: "5E5CE6")],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .foregroundStyle(DesignToken.Colors.brandGradient)
                 }
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
                         .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
                 )
 
                 Text("TaskScheduler")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(DesignToken.Typography.uiFont(size: 15, weight: .bold))
                     .foregroundColor(theme.textPrimary)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 16)
+            .padding(DesignToken.Spacing.space4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 LinearGradient(
-                    colors: [Color(hex: "0A84FF").opacity(0.15), Color.clear],
+                    stops: [
+                        .init(color: theme.accent.opacity(0.15), location: 0),
+                        .init(color: .clear, location: 1)
+                    ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -54,17 +50,18 @@ struct SidebarView: View {
                         item: item,
                         isSelected: viewModel.selectedSidebarItem == item,
                         badge: item == .tasks ? viewModel.tasks.count : nil
-                    )
-                    .onTapGesture {
-                        viewModel.selectedSidebarItem = item
-                        if item == .tasks && viewModel.selectedTask != nil {
-                            viewModel.selectedTask = nil
+                    ) {
+                        withAnimation(DesignToken.Motion.selection) {
+                            viewModel.selectedSidebarItem = item
+                            if item == .tasks && viewModel.selectedTask != nil {
+                                viewModel.selectedTask = nil
+                            }
                         }
                     }
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.top, 12)
+            .padding(.horizontal, DesignToken.Spacing.space2)
+            .padding(.top, DesignToken.Spacing.space3)
 
             Spacer()
 
@@ -73,36 +70,65 @@ struct SidebarView: View {
                 Divider()
                     .background(theme.borderSubtle)
 
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(viewModel.mcpConnected ? Color.green : Color.red)
-                        .frame(width: 8, height: 8)
-                        .shadow(color: viewModel.mcpConnected ? Color.green.opacity(0.6) : Color.red.opacity(0.6), radius: 4)
+                HStack(spacing: DesignToken.Spacing.space2) {
+                    PulsingStatusDot(
+                        color: viewModel.mcpConnected
+                            ? DesignToken.Colors.statusSuccess
+                            : DesignToken.Colors.statusFailed
+                    )
 
                     Text("MCP")
-                        .font(.system(size: 12))
+                        .font(DesignToken.Typography.uiFont(size: 12))
                         .foregroundColor(theme.textSecondary)
 
                     Spacer()
 
                     Text(viewModel.mcpConnected ? "在线" : "离线")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(viewModel.mcpConnected ? .green : .red)
+                        .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
+                        .foregroundColor(viewModel.mcpConnected ? DesignToken.Colors.statusSuccess : DesignToken.Colors.statusFailed)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .padding(.horizontal, DesignToken.Spacing.space3)
+                .padding(.vertical, DesignToken.Spacing.space3)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
                         .fill(.ultraThinMaterial)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 8)
+                            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
                                 .stroke(theme.borderSubtle, lineWidth: 0.5)
                         )
                 )
             }
-            .padding(12)
+            .padding(DesignToken.Spacing.space3)
         }
         .background(theme.background)
+    }
+}
+
+/// Status dot with a subtle breathing halo — signals liveness at a glance.
+struct PulsingStatusDot: View {
+    let color: Color
+    @State private var pulsing = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(color.opacity(pulsing ? 0 : 0.55), lineWidth: 2)
+                .scaleEffect(pulsing ? 2.1 : 1)
+                .opacity(pulsing ? 0 : 1)
+
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+                .shadow(color: color.opacity(0.6), radius: 4)
+        }
+        .frame(width: 8, height: 8)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
+                pulsing = true
+            }
+        }
     }
 }
 
@@ -110,6 +136,8 @@ struct SidebarItemView: View {
     let item: TaskSchedulerViewModel.SidebarItem
     let isSelected: Bool
     let badge: Int?
+    let action: () -> Void
+    @State private var isHovered = false
     @Environment(\.themeColors) var theme
 
     var icon: String {
@@ -121,43 +149,60 @@ struct SidebarItemView: View {
         }
     }
 
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 14))
-                .foregroundColor(isSelected ? Color(hex: "0A84FF") : theme.textSecondary)
-                .frame(width: 20)
-
-            Text(item.rawValue)
-                .font(.system(size: 13))
-                .foregroundColor(isSelected ? Color(hex: "0A84FF") : theme.textPrimary)
-
-            if let badge = badge {
-                Spacer()
-                Text("\(badge)")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(theme.textSecondary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(theme.surfaceSecondary)
-                    .clipShape(Capsule())
-                    .overlay(
-                        Capsule()
-                            .stroke(theme.borderSubtle, lineWidth: 0.5)
-                    )
-            }
-
-            Spacer()
+    private var backgroundColor: Color {
+        if isSelected {
+            return theme.accent.opacity(0.12)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(isSelected ? Color(hex: "0A84FF").opacity(0.12) : Color.clear)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(isSelected ? Color(hex: "0A84FF").opacity(0.25) : Color.clear, lineWidth: 1)
-        )
+        return isHovered ? theme.surfaceSecondary.opacity(0.7) : .clear
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: DesignToken.Spacing.space3) {
+                Image(systemName: icon)
+                    .font(.system(size: 14))
+                    .foregroundColor(isSelected ? theme.accent : theme.textSecondary)
+                    .frame(width: 20)
+
+                Text(item.rawValue)
+                    .font(DesignToken.Typography.uiFont(size: 13, weight: isSelected ? .medium : .regular))
+                    .foregroundColor(isSelected ? theme.accent : theme.textPrimary)
+
+                if let badge = badge {
+                    Spacer()
+                    Text("\(badge)")
+                        .font(DesignToken.Typography.uiFont(size: 11, weight: .medium))
+                        .foregroundColor(theme.textSecondary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(theme.surfaceSecondary)
+                        .clipShape(Capsule())
+                        .overlay(
+                            Capsule()
+                                .stroke(theme.borderSubtle, lineWidth: 0.5)
+                        )
+                }
+
+                Spacer()
+            }
+            .padding(.horizontal, DesignToken.Spacing.space3)
+            .padding(.vertical, DesignToken.Spacing.space2)
+            .background(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .fill(backgroundColor)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .stroke(isSelected ? theme.accent.opacity(0.25) : .clear, lineWidth: 1)
+            )
+        }
+        .buttonStyle(PressableButtonStyle(pressedScale: 0.97))
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
+        .accessibilityLabel(item.rawValue)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -2,6 +2,43 @@ import SwiftUI
 
 // MARK: - Shared Components
 
+/// Floating glass page header — the unified top bar for every page.
+/// Inset from the window edges with its own rounded material backdrop.
+struct PageHeader<Trailing: View>: View {
+    let title: String
+    @Bindable var themeManager: ThemeManager
+    @ViewBuilder let trailing: () -> Trailing
+    @Environment(\.themeColors) var theme
+
+    init(
+        _ title: String,
+        themeManager: ThemeManager,
+        @ViewBuilder trailing: @escaping () -> Trailing = { EmptyView() }
+    ) {
+        self.title = title
+        self.themeManager = themeManager
+        self.trailing = trailing
+    }
+
+    var body: some View {
+        HStack(spacing: DesignToken.Spacing.space4) {
+            Text(title)
+                .font(DesignToken.Typography.uiFont(size: 24, weight: .bold))
+                .foregroundColor(theme.textPrimary)
+
+            Spacer(minLength: DesignToken.Spacing.space4)
+
+            ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
+
+            trailing()
+        }
+        .padding(.horizontal, DesignToken.Spacing.space5)
+        .padding(.vertical, DesignToken.Spacing.space3)
+        .frame(maxWidth: .infinity)
+        .liquidGlassCard(cornerRadius: DesignToken.Radius.xl)
+    }
+}
+
 struct StatusBadge: View {
     let status: ExecutionStatus
     let compact: Bool
@@ -145,9 +182,16 @@ struct CodeBlock: View {
                         Text(copied ? "已复制" : "复制")
                             .font(DesignToken.Typography.uiFont(size: 11))
                     }
-                    .foregroundColor(theme.textSecondary)
+                    .foregroundColor(copied ? DesignToken.Colors.statusSuccess : theme.textSecondary)
+                    .padding(.horizontal, DesignToken.Spacing.space2)
+                    .padding(.vertical, 4)
+                    .background(
+                        RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                            .fill(copied ? DesignToken.Colors.statusSuccess.opacity(0.12) : Color.white.opacity(0.08))
+                    )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle(pressedScale: 0.92))
+                .help("复制代码")
             }
             .padding(.horizontal, DesignToken.Spacing.space3)
             .padding(.vertical, DesignToken.Spacing.space2)
@@ -178,6 +222,7 @@ struct TaskCard: View {
     let onDelete: () -> Void
     let onSelect: () -> Void
     @Environment(\.themeColors) var theme
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State private var isHovered = false
 
     var body: some View {
@@ -224,63 +269,33 @@ struct TaskCard: View {
 
             // Action buttons
             HStack(spacing: DesignToken.Spacing.space1) {
-                Button {
+                IconActionButton("bolt.fill", color: DesignToken.Colors.statusRunning, tooltip: "立即执行") {
                     onRun()
-                } label: {
-                    Image(systemName: "bolt.fill")
-                        .font(.system(size: 14))
-                        .foregroundColor(DesignToken.Colors.statusRunning)
-                        .frame(width: 28, height: 28)
                 }
-                .buttonStyle(.plain)
-                .help("立即执行")
-
-                Button {
+                IconActionButton(task.enabled ? "pause.fill" : "play.fill", tooltip: task.enabled ? "禁用" : "启用") {
                     onToggle()
-                } label: {
-                    Image(systemName: task.enabled ? "pause.fill" : "play.fill")
-                        .font(.system(size: 14))
-                        .foregroundColor(theme.textSecondary)
-                        .frame(width: 28, height: 28)
                 }
-                .buttonStyle(.plain)
-                .help(task.enabled ? "禁用" : "启用")
-
-                Button {
+                IconActionButton("pencil", tooltip: "编辑") {
                     onEdit()
-                } label: {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 14))
-                        .foregroundColor(theme.textSecondary)
-                        .frame(width: 28, height: 28)
                 }
-                .buttonStyle(.plain)
-                .help("编辑")
-
-                Button {
+                IconActionButton("trash", color: DesignToken.Colors.statusFailed, tooltip: "删除") {
                     onDelete()
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 14))
-                        .foregroundColor(DesignToken.Colors.statusFailed)
-                        .frame(width: 28, height: 28)
                 }
-                .buttonStyle(.plain)
-                .help("删除")
             }
         }
         .padding(DesignToken.Spacing.space4)
-        .background(isHovered ? theme.surfaceSecondary.opacity(0.5) : theme.surfacePrimary.opacity(0.6))
-        .liquidGlassCard()
+        .liquidGlassCard(interactive: true)
+        .scaleEffect(isHovered && !reduceMotion ? 1.01 : 1)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
         }
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(DesignToken.Motion.hover) {
                 isHovered = hovering
             }
         }
+        .handCursor()
     }
 }
 
@@ -288,6 +303,8 @@ struct PrimaryButton: View {
     let title: String
     let icon: String?
     let action: () -> Void
+    @State private var isHovered = false
+    @Environment(\.themeColors) var theme
 
     init(_ title: String, icon: String? = nil, action: @escaping () -> Void) {
         self.title = title
@@ -308,55 +325,148 @@ struct PrimaryButton: View {
             .foregroundColor(.white)
             .padding(.horizontal, DesignToken.Spacing.space4)
             .padding(.vertical, DesignToken.Spacing.space2 + 4)
-            .background(DesignToken.Colors.statusRunning)
+            .background(theme.accent)
             .clipShape(Capsule())
+            .overlay {
+                Capsule()
+                    .stroke(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.35), .clear],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 0.5
+                    )
+            }
+            .shadow(
+                color: theme.accent.opacity(isHovered ? 0.4 : 0),
+                radius: isHovered ? 10 : 4,
+                x: 0,
+                y: isHovered ? 4 : 2
+            )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
     }
+}
+
+enum SecondaryButtonTone {
+    case normal
+    case destructive
 }
 
 struct SecondaryButton: View {
     let title: String
+    let tone: SecondaryButtonTone
     let action: () -> Void
+    @State private var isHovered = false
+    @Environment(\.themeColors) var theme
 
-    init(_ title: String, action: @escaping () -> Void) {
+    init(_ title: String, tone: SecondaryButtonTone = .normal, action: @escaping () -> Void) {
         self.title = title
+        self.tone = tone
         self.action = action
+    }
+
+    private var strokeColor: Color {
+        tone == .destructive ? DesignToken.Colors.statusFailed : theme.accent
     }
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
-                .foregroundColor(DesignToken.Colors.statusRunning)
+                .foregroundColor(strokeColor)
                 .padding(.horizontal, DesignToken.Spacing.space4)
                 .padding(.vertical, DesignToken.Spacing.space2 + 4)
-                .background(.clear)
+                .background(
+                    strokeColor.opacity(isHovered ? 0.1 : 0)
+                )
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
-                        .stroke(DesignToken.Colors.statusRunning, lineWidth: 1.5)
+                        .stroke(strokeColor, lineWidth: 1.5)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
+    }
+}
+
+/// Unified compact icon button for card/row actions — hover reveals a soft circular backdrop.
+struct IconActionButton: View {
+    let icon: String
+    let color: Color?
+    let tooltip: String
+    let action: () -> Void
+    @State private var isHovered = false
+    @Environment(\.themeColors) var theme
+
+    init(
+        _ icon: String,
+        color: Color? = nil,
+        tooltip: String,
+        action: @escaping () -> Void
+    ) {
+        self.icon = icon
+        self.color = color
+        self.tooltip = tooltip
+        self.action = action
+    }
+
+    private var resolvedColor: Color {
+        color ?? theme.textSecondary
+    }
+
+    var body: some View {
+        Button {
+            action()
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(isHovered ? resolvedColor : resolvedColor.opacity(0.75))
+                .frame(width: 30, height: 30)
+                .background(
+                    Circle()
+                        .fill(isHovered ? resolvedColor.opacity(0.14) : Color.clear)
+                )
+        }
+        .buttonStyle(PressableButtonStyle(pressedScale: 0.88))
+        .onHover { hovering in
+            withAnimation(DesignToken.Motion.hover) {
+                isHovered = hovering
+            }
+        }
+        .help(tooltip)
+        .accessibilityLabel(tooltip)
     }
 }
 
 struct SearchField: View {
     @Binding var text: String
     let placeholder: String
+    @FocusState private var isFocused: Bool
     @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack(spacing: DesignToken.Spacing.space2) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14))
-                .foregroundColor(theme.textTertiary)
+                .foregroundColor(isFocused ? theme.accent : theme.textTertiary)
 
             TextField(placeholder, text: $text)
                 .font(DesignToken.Typography.uiFont(size: 14))
                 .foregroundColor(theme.textPrimary)
                 .textFieldStyle(.plain)
+                .focused($isFocused)
 
             if !text.isEmpty {
                 Button {
@@ -367,6 +477,7 @@ struct SearchField: View {
                         .foregroundColor(theme.textTertiary)
                 }
                 .buttonStyle(.plain)
+                .help("清空搜索")
             }
         }
         .padding(.horizontal, DesignToken.Spacing.space3)
@@ -375,8 +486,9 @@ struct SearchField: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignToken.Radius.sm))
         .overlay(
             RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                .stroke(theme.borderSubtle, lineWidth: 1)
+                .stroke(isFocused ? theme.accent.opacity(0.6) : theme.borderSubtle, lineWidth: 1)
         )
+        .animation(DesignToken.Motion.hover, value: isFocused)
     }
 }
 
@@ -412,6 +524,7 @@ struct EmptyStateView: View {
     let title: String
     let description: String
     let actionTitle: String?
+    let actionIcon: String?
     let action: (() -> Void)?
     @Environment(\.themeColors) var theme
 
@@ -420,12 +533,14 @@ struct EmptyStateView: View {
         title: String,
         description: String,
         actionTitle: String? = nil,
+        actionIcon: String? = nil,
         action: (() -> Void)? = nil
     ) {
         self.icon = icon
         self.title = title
         self.description = description
         self.actionTitle = actionTitle
+        self.actionIcon = actionIcon
         self.action = action
     }
 
@@ -445,7 +560,7 @@ struct EmptyStateView: View {
                 .multilineTextAlignment(.center)
 
             if let actionTitle = actionTitle, let action = action {
-                PrimaryButton(actionTitle, icon: "plus", action: action)
+                PrimaryButton(actionTitle, icon: actionIcon, action: action)
                     .padding(.top, DesignToken.Spacing.space2)
             }
         }

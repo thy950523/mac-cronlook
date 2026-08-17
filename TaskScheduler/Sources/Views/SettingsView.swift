@@ -8,22 +8,14 @@ struct SettingsView: View {
     @Environment(\.themeColors) var theme
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
-                // Header
-                HStack {
-                    Text("设置")
-                        .font(DesignToken.Typography.uiFont(size: 28, weight: .bold))
-                        .foregroundColor(theme.textPrimary)
+        VStack(spacing: 0) {
+            // Header
+            PageHeader("设置", themeManager: themeManager)
+                .padding(.horizontal, DesignToken.Spacing.space5)
+                .padding(.top, DesignToken.Spacing.space4)
+                .padding(.bottom, DesignToken.Spacing.space4)
 
-                    Spacer()
-
-                    ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
-                }
-                .liquidGlassNavigationBar(height: 60)
-                .padding(.horizontal, DesignToken.Spacing.space6)
-                .padding(.vertical, DesignToken.Spacing.space4)
-
+            ScrollView {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
                     // Execution Engine
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
@@ -69,8 +61,7 @@ struct SettingsView: View {
                             SettingsToggleRow(
                                 title: "定时任务错过时发送通知",
                                 isOn: $settings.notifyOnMissedCron
-                            )
-                        }
+                            )                        }
                         .liquidGlassCard()
                     }
 
@@ -100,7 +91,8 @@ struct SettingsView: View {
                                 title: "启动时自动清理过期记录",
                                 trailing: {
                                     Toggle("", isOn: $settings.autoCleanupOnLaunch)
-                                        .tint(DesignToken.Colors.statusSuccess)
+                                        .tint(theme.accent)
+                                        .accessibilityLabel("启动时自动清理过期记录")
                                 }
                             )
                         }
@@ -117,12 +109,12 @@ struct SettingsView: View {
                                 trailing: {
                                     HStack(spacing: 6) {
                                         Circle()
-                                            .fill(Color.green)
+                                            .fill(DesignToken.Colors.statusSuccess)
                                             .frame(width: 8, height: 8)
-                                            .shadow(color: .green.opacity(0.6), radius: 4)
+                                            .shadow(color: DesignToken.Colors.statusSuccess.opacity(0.6), radius: 4)
                                         Text("运行中")
                                             .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
-                                            .foregroundColor(.green)
+                                            .foregroundColor(DesignToken.Colors.statusSuccess)
                                     }
                                 }
                             )
@@ -166,6 +158,7 @@ struct SettingsView: View {
                     }
                 }
                 .padding(.horizontal, DesignToken.Spacing.space6)
+                .padding(.bottom, DesignToken.Spacing.space6)
             }
         }
         .background(theme.background)
@@ -206,7 +199,8 @@ struct SettingsToggleRow: View {
             Spacer()
 
             Toggle("", isOn: $isOn)
-                .tint(DesignToken.Colors.statusSuccess)
+                .tint(theme.accent)
+                .accessibilityLabel(title)
         }
         .padding(.horizontal, DesignToken.Spacing.space4)
         .padding(.vertical, DesignToken.Spacing.space3 + 2)

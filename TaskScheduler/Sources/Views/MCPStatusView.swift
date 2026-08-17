@@ -19,22 +19,14 @@ struct MCPStatusView: View {
     ]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
-                // Header
-                HStack {
-                    Text("MCP 接口")
-                        .font(DesignToken.Typography.uiFont(size: 28, weight: .bold))
-                        .foregroundColor(theme.textPrimary)
+        VStack(spacing: 0) {
+            // Header
+            PageHeader("MCP 接口", themeManager: themeManager)
+                .padding(.horizontal, DesignToken.Spacing.space5)
+                .padding(.top, DesignToken.Spacing.space4)
+                .padding(.bottom, DesignToken.Spacing.space4)
 
-                    Spacer()
-
-                    ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
-                }
-                .liquidGlassNavigationBar(height: 60)
-                .padding(.horizontal, DesignToken.Spacing.space6)
-                .padding(.vertical, DesignToken.Spacing.space4)
-
+            ScrollView {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
                     // Agent Integration
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
@@ -134,6 +126,7 @@ struct MCPStatusView: View {
                     }
                 }
                 .padding(.horizontal, DesignToken.Spacing.space6)
+                .padding(.bottom, DesignToken.Spacing.space6)
             }
         }
         .background(theme.background)
