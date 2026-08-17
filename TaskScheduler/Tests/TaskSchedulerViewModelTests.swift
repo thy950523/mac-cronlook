@@ -104,17 +104,4 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         XCTAssertNotNil(execution.finishedAt)
         XCTAssertGreaterThan(execution.durationSeconds, 0)
     }
-
-    func testRunTaskHTTPFailsUntilEngineReady() throws {
-        let (vm, _) = try makeViewModel()
-        let task = TaskModel(
-            name: "HTTP 任务", type: .http,
-            url: "https://example.com", method: "GET", trigger: .manual)
-        vm.createTask(task)
-
-        vm.runTask(vm.tasks[0])
-        XCTAssertEqual(vm.executions.first?.status, .failed)
-        XCTAssertNotNil(vm.executions.first?.errorOutput)
-        XCTAssertNotNil(vm.executions.first?.finishedAt)
-    }
 }

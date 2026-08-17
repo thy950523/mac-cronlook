@@ -135,17 +135,68 @@ class TaskSchedulerViewModel {
         }
     }
 
-    /// 手动触发执行。Shell/Python 走真实执行引擎；HTTP 引擎（T5）就绪前直接标记失败。
+    /// 手动触发执行：Shell/Python 走脚本引擎，HTTP 走请求引擎，全程落库。
     func runTask(_ task: TaskModel) {
-        if task.type == .http {
-            runHTTPTaskNotImplemented(task)
-            return
+        let execution = startExecution(for: task, triggerSource: "manual")
+        let startedAt = Date()
+
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let result: (status: ExecutionStatus, exitCode: Int?, output: String?,
+                         errorOutput: String?, httpStatusCode: Int?, httpResponseBody: String?)
+            switch task.type {
+            case .http:
+                let http = HTTPExecutor.run(
+                    url: task.url ?? "",
+                    method: task.method ?? "GET",
+                    headers: task.headers,
+                    body: task.body,
+                    timeoutSeconds: task.timeoutSeconds
+                )
+                result = (
+                    http.timedOut ? .timeout : (http.succeeded ? .success : .failed),
+                    nil, nil,
+                    http.errorOutput.isEmpty ? nil : http.errorOutput,
+                    http.httpStatusCode,
+                    http.responseBody.isEmpty ? nil : http.responseBody
+                )
+            case .shell, .python:
+                let script = ScriptExecutor.run(
+                    command: task.command ?? "",
+                    interpreter: ScriptExecutor.resolveInterpreter(for: task),
+                    timeoutSeconds: task.timeoutSeconds
+                )
+                result = (
+                    script.timedOut ? .timeout : (script.exitCode == 0 ? .success : .failed),
+                    Int(script.exitCode),
+                    script.output,
+                    script.errorOutput.isEmpty ? nil : script.errorOutput,
+                    nil, nil
+                )
+            }
+
+            let finishedAt = Date()
+            DispatchQueue.main.async {
+                self?.completeExecution(
+                    id: execution.id,
+                    status: result.status,
+                    finishedAt: finishedAt,
+                    duration: finishedAt.timeIntervalSince(startedAt),
+                    exitCode: result.exitCode,
+                    output: result.output,
+                    errorOutput: result.errorOutput,
+                    httpStatusCode: result.httpStatusCode,
+                    httpResponseBody: result.httpResponseBody
+                )
+            }
         }
-        var execution = ExecutionModel(
+    }
+
+    private func startExecution(for task: TaskModel, triggerSource: String) -> ExecutionModel {
+        let execution = ExecutionModel(
             taskId: task.id,
             taskName: task.name,
             status: .running,
-            triggerSource: "manual",
+            triggerSource: triggerSource,
             startedAt: Date()
         )
         do {
@@ -154,45 +205,7 @@ class TaskSchedulerViewModel {
             errorMessage = "记录执行失败：\(error.localizedDescription)"
         }
         executions.insert(execution, at: 0)
-
-        let startedAt = Date()
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result = ScriptExecutor.run(
-                command: task.command ?? "",
-                interpreter: ScriptExecutor.resolveInterpreter(for: task),
-                timeoutSeconds: task.timeoutSeconds
-            )
-            let finishedAt = Date()
-            DispatchQueue.main.async {
-                self?.completeExecution(
-                    id: execution.id,
-                    status: result.timedOut ? .timeout : (result.exitCode == 0 ? .success : .failed),
-                    finishedAt: finishedAt,
-                    duration: finishedAt.timeIntervalSince(startedAt),
-                    exitCode: Int(result.exitCode),
-                    output: result.output,
-                    errorOutput: result.errorOutput
-                )
-            }
-        }
-    }
-
-    private func runHTTPTaskNotImplemented(_ task: TaskModel) {
-        var execution = ExecutionModel(
-            taskId: task.id,
-            taskName: task.name,
-            status: .failed,
-            triggerSource: "manual",
-            startedAt: Date(),
-            finishedAt: Date()
-        )
-        execution.errorOutput = "HTTP 执行引擎尚未实现（T5），当前仅支持 Shell/Python 脚本任务"
-        do {
-            try database?.saveExecution(execution)
-            executions.insert(execution, at: 0)
-        } catch {
-            errorMessage = "记录执行失败：\(error.localizedDescription)"
-        }
+        return execution
     }
 
     private func completeExecution(
@@ -200,9 +213,11 @@ class TaskSchedulerViewModel {
         status: ExecutionStatus,
         finishedAt: Date,
         duration: TimeInterval,
-        exitCode: Int?,
-        output: String?,
-        errorOutput: String?
+        exitCode: Int? = nil,
+        output: String? = nil,
+        errorOutput: String? = nil,
+        httpStatusCode: Int? = nil,
+        httpResponseBody: String? = nil
     ) {
         guard let index = executions.firstIndex(where: { $0.id == id }) else { return }
         var execution = executions[index]
@@ -211,7 +226,9 @@ class TaskSchedulerViewModel {
         execution.durationSeconds = duration
         execution.exitCode = exitCode
         execution.output = output
-        execution.errorOutput = (errorOutput?.isEmpty == false) ? errorOutput : nil
+        execution.errorOutput = errorOutput
+        execution.httpStatusCode = httpStatusCode
+        execution.httpResponseBody = httpResponseBody
         executions[index] = execution
         _ = try? database?.saveExecution(execution)
     }

@@ -10,9 +10,6 @@ enum ScriptExecutor {
         let timedOut: Bool
     }
 
-    /// 写入执行记录的单字段最大字节数，超出截断（防止失控脚本撑爆内存/数据库）
-    static let maxOutputBytes = 1024 * 1024
-
     /// 根据任务类型解析实际解释器：
     /// - Shell：使用表单选择值（bash/sh/zsh），缺省 bash
     /// - Python：表单值若为 python3/node 则尊重，否则一律 python3（表单默认 "bash" 不适用于 Python）
@@ -85,8 +82,8 @@ enum ScriptExecutor {
 
         return Result(
             exitCode: process.terminationReason == .uncaughtSignal ? -1 : process.terminationStatus,
-            output: Self.decode(stdoutData),
-            errorOutput: Self.decode(stderrData) + (timedOut ? "\n[执行超时（\(timeoutSeconds) 秒），进程已强制终止]" : ""),
+            output: OutputCodec.decode(stdoutData),
+            errorOutput: OutputCodec.decode(stderrData) + (timedOut ? "\n[执行超时（\(timeoutSeconds) 秒），进程已强制终止]" : ""),
             timedOut: timedOut
         )
     }
@@ -115,15 +112,5 @@ enum ScriptExecutor {
                 }
             }
         }
-    }
-
-    private static func decode(_ data: Data) -> String {
-        var text = String(decoding: data, as: UTF8.self)
-        if data.count > maxOutputBytes {
-            let truncated = data.prefix(maxOutputBytes)
-            text = String(decoding: truncated, as: UTF8.self)
-                + "\n...[输出超过 \(maxOutputBytes) 字节，已截断]"
-        }
-        return text
     }
 }

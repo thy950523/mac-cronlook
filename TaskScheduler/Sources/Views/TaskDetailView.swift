@@ -297,6 +297,19 @@ struct ExecutionRow: View {
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
+                    if let httpStatusCode = execution.httpStatusCode {
+                        Text("HTTP 响应 · \(httpStatusCode)")
+                            .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
+                            .foregroundColor(theme.textTertiary)
+                        if let body = execution.httpResponseBody, !body.isEmpty {
+                            CodeBlock(code: body, language: nil)
+                        } else {
+                            Text("（无响应体）")
+                                .font(DesignToken.Typography.uiFont(size: 12))
+                                .foregroundColor(theme.textTertiary)
+                        }
+                    }
+
                     if let output = execution.output, !output.isEmpty {
                         Text("标准输出")
                             .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
