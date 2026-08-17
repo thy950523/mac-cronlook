@@ -297,7 +297,8 @@ struct TaskFormView: View {
         task.description = description.isEmpty ? nil : description
         task.type = taskType
         task.command = taskType != .http ? command : nil
-        task.scriptInterpreter = scriptInterpreter
+        // 解释器选择器仅对 Shell 显示（默认 "bash"）；Python 固定 python3，执行引擎兜底处理历史数据
+        task.scriptInterpreter = taskType == .python ? "python3" : scriptInterpreter
         task.url = taskType == .http ? url : nil
         task.method = taskType == .http ? method : nil
         task.headers = taskType == .http && !headers.isEmpty ?

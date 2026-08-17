@@ -15,9 +15,11 @@
 		246AA715F74185901044552B /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = F4718E753F76A7CDD266A2E1 /* GRDB */; };
 		2AAE49E8D5C6755B45B69400 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF71F4693032867C67396D0 /* TaskListView.swift */; };
 		2BC77BAEDC5D9483FF16BC46 /* TaskSchedulerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */; };
+		463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */; };
 		626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */; };
 		62741B0DE7571420839FC486 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */; };
 		711798754F1DF6A117AFEDA8 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 530389C0CEA2AD188852525B /* GRDB */; };
+		72EC43FFEC644107B1C774BD /* ScriptExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD311883E0A2A66A62619AC /* ScriptExecutor.swift */; };
 		766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E77340677B99FBADA92A336 /* DetailContentView.swift */; };
 		77637FADCB3A68851AF4CD3F /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC8284C41DF1708AEC35C0C /* SharedComponents.swift */; };
 		A1343BFF82F9AE156F05620A /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81BAA8663867F93DD352834 /* SidebarView.swift */; };
@@ -49,6 +51,8 @@
 		63E6940E1726598B0AFE108B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskSchedulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExecutorTests.swift; sourceTree = "<group>"; };
+		7BD311883E0A2A66A62619AC /* ScriptExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExecutor.swift; sourceTree = "<group>"; };
 		8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManagerTests.swift; sourceTree = "<group>"; };
 		9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManager.swift; sourceTree = "<group>"; };
 		9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPStatusView.swift; sourceTree = "<group>"; };
@@ -94,6 +98,14 @@
 				69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */,
 			);
 			path = Utilities;
+			sourceTree = "<group>";
+		};
+		2D9D3A5717B468C3AED67109 /* Execution */ = {
+			isa = PBXGroup;
+			children = (
+				7BD311883E0A2A66A62619AC /* ScriptExecutor.swift */,
+			);
+			path = Execution;
 			sourceTree = "<group>";
 		};
 		45BEBAD1B47209BAD804A981 /* Components */ = {
@@ -143,6 +155,7 @@
 			isa = PBXGroup;
 			children = (
 				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
+				6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */,
 				0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */,
 			);
 			path = Tests;
@@ -177,6 +190,7 @@
 				65972D232998E32705EB3E6E /* App */,
 				45BEBAD1B47209BAD804A981 /* Components */,
 				BBABC520B97F5082122E5FC5 /* Database */,
+				2D9D3A5717B468C3AED67109 /* Execution */,
 				266997F5871CCEF80B81460C /* Models */,
 				26D046FAAE5EB859F3CFF1B0 /* Utilities */,
 				655B615B6EC1EB2E3590ED85 /* ViewModels */,
@@ -278,6 +292,7 @@
 				0FF30E824A41909B9C86A820 /* LiquidGlass.swift in Sources */,
 				ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */,
 				CF8FB798240455E84FBAA2EB /* Models.swift in Sources */,
+				72EC43FFEC644107B1C774BD /* ScriptExecutor.swift in Sources */,
 				0140A6D1CD8B16BB00855FD2 /* SettingsView.swift in Sources */,
 				77637FADCB3A68851AF4CD3F /* SharedComponents.swift in Sources */,
 				A1343BFF82F9AE156F05620A /* SidebarView.swift in Sources */,
@@ -295,6 +310,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
+				463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */,
 				626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
