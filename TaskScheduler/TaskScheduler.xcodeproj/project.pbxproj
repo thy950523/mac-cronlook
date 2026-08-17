@@ -11,17 +11,31 @@
 		0DD74F4035598E9F4CC55981 /* ExecutionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6F3C503341ADF78B02EB3FF /* ExecutionListView.swift */; };
 		0FF30E824A41909B9C86A820 /* LiquidGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = F423D8B59AC1DF525FA0B3D8 /* LiquidGlass.swift */; };
 		140453FBD855B8D0183E7D0C /* TaskSchedulerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2643C71E697562DC581D3301 /* TaskSchedulerApp.swift */; };
+		1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */; };
+		246AA715F74185901044552B /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = F4718E753F76A7CDD266A2E1 /* GRDB */; };
 		2AAE49E8D5C6755B45B69400 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF71F4693032867C67396D0 /* TaskListView.swift */; };
 		2BC77BAEDC5D9483FF16BC46 /* TaskSchedulerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */; };
 		62741B0DE7571420839FC486 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */; };
+		711798754F1DF6A117AFEDA8 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 530389C0CEA2AD188852525B /* GRDB */; };
 		766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E77340677B99FBADA92A336 /* DetailContentView.swift */; };
 		77637FADCB3A68851AF4CD3F /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBC8284C41DF1708AEC35C0C /* SharedComponents.swift */; };
 		A1343BFF82F9AE156F05620A /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81BAA8663867F93DD352834 /* SidebarView.swift */; };
+		A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */; };
 		CF8FB798240455E84FBAA2EB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E6940E1726598B0AFE108B /* Models.swift */; };
 		D784182E46DBD717DCD21288 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */; };
 		E4B0C9E8F42572D2A33DCFA5 /* TaskFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5434D06D3071E9676955E0 /* TaskFormView.swift */; };
 		ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		15404E36EDBC336630A653AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 41CEB4E39F65A56A5EA7472D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 60EAFB5462CE0E15C23BFD8B;
+			remoteInfo = TaskScheduler;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		1E77340677B99FBADA92A336 /* DetailContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailContentView.swift; sourceTree = "<group>"; };
@@ -31,7 +45,10 @@
 		473EB986D57995E650E6E1FE /* TaskScheduler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskScheduler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5FF71F4693032867C67396D0 /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
 		63E6940E1726598B0AFE108B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskSchedulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManagerTests.swift; sourceTree = "<group>"; };
+		9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManager.swift; sourceTree = "<group>"; };
 		9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPStatusView.swift; sourceTree = "<group>"; };
 		AF5434D06D3071E9676955E0 /* TaskFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskFormView.swift; sourceTree = "<group>"; };
 		B81BAA8663867F93DD352834 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
@@ -40,6 +57,25 @@
 		F423D8B59AC1DF525FA0B3D8 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		F6F3C503341ADF78B02EB3FF /* ExecutionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionListView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		84598A3339C7D3867A6B1467 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				246AA715F74185901044552B /* GRDB in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E75BE841F82305CA8EEE99D0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				711798754F1DF6A117AFEDA8 /* GRDB in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		266997F5871CCEF80B81460C /* Models */ = {
@@ -87,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				473EB986D57995E650E6E1FE /* TaskScheduler.app */,
+				6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,8 +132,25 @@
 			isa = PBXGroup;
 			children = (
 				F2FCD61652B295DAF71DD701 /* Sources */,
+				B3B2E779E5ED7D9247529AA5 /* Tests */,
 				73B9445721466CE58452F992 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B3B2E779E5ED7D9247529AA5 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		BBABC520B97F5082122E5FC5 /* Database */ = {
+			isa = PBXGroup;
+			children = (
+				9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */,
+			);
+			path = Database;
 			sourceTree = "<group>";
 		};
 		E88C179CCF5CA02CA5178B3F /* Views */ = {
@@ -119,6 +173,7 @@
 			children = (
 				65972D232998E32705EB3E6E /* App */,
 				45BEBAD1B47209BAD804A981 /* Components */,
+				BBABC520B97F5082122E5FC5 /* Database */,
 				266997F5871CCEF80B81460C /* Models */,
 				26D046FAAE5EB859F3CFF1B0 /* Utilities */,
 				655B615B6EC1EB2E3590ED85 /* ViewModels */,
@@ -135,6 +190,7 @@
 			buildConfigurationList = 8BE9258C1A42C74022D47C92 /* Build configuration list for PBXNativeTarget "TaskScheduler" */;
 			buildPhases = (
 				0E344309D2D45537573D303B /* Sources */,
+				84598A3339C7D3867A6B1467 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -142,10 +198,31 @@
 			);
 			name = TaskScheduler;
 			packageProductDependencies = (
+				F4718E753F76A7CDD266A2E1 /* GRDB */,
 			);
 			productName = TaskScheduler;
 			productReference = 473EB986D57995E650E6E1FE /* TaskScheduler.app */;
 			productType = "com.apple.product-type.application";
+		};
+		8CCB24B8BD77BFC871BF72CD /* TaskSchedulerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 96C476E3CE1FF82D5807D21A /* Build configuration list for PBXNativeTarget "TaskSchedulerTests" */;
+			buildPhases = (
+				C9102CE3840B0F92D8CCAB8D /* Sources */,
+				E75BE841F82305CA8EEE99D0 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0C074BA2BC8D5693B91B570A /* PBXTargetDependency */,
+			);
+			name = TaskSchedulerTests;
+			packageProductDependencies = (
+				530389C0CEA2AD188852525B /* GRDB */,
+			);
+			productName = TaskSchedulerTests;
+			productReference = 6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -159,6 +236,9 @@
 					60EAFB5462CE0E15C23BFD8B = {
 						ProvisioningStyle = Manual;
 					};
+					8CCB24B8BD77BFC871BF72CD = {
+						ProvisioningStyle = Manual;
+					};
 				};
 			};
 			buildConfigurationList = 6157E1331DEAF9F04B391C53 /* Build configuration list for PBXProject "TaskScheduler" */;
@@ -170,12 +250,16 @@
 			);
 			mainGroup = ADE5DB28EA880E1F20637D53;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CA35EF369522F97B53E65B56 /* XCRemoteSwiftPackageReference "GRDB.swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 73B9445721466CE58452F992 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				60EAFB5462CE0E15C23BFD8B /* TaskScheduler */,
+				8CCB24B8BD77BFC871BF72CD /* TaskSchedulerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -185,6 +269,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */,
 				766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */,
 				0DD74F4035598E9F4CC55981 /* ExecutionListView.swift in Sources */,
 				0FF30E824A41909B9C86A820 /* LiquidGlass.swift in Sources */,
@@ -202,7 +287,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C9102CE3840B0F92D8CCAB8D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0C074BA2BC8D5693B91B570A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 60EAFB5462CE0E15C23BFD8B /* TaskScheduler */;
+			targetProxy = 15404E36EDBC336630A653AF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		2597057C56795EA8A7C9B118 /* Debug */ = {
@@ -214,6 +315,8 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.macos;
+				PRODUCT_MODULE_NAME = TaskScheduler;
+				PRODUCT_NAME = TaskScheduler;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -271,13 +374,32 @@
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = TaskScheduler;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
 			};
 			name = Release;
+		};
+		4D162BEDF0D93F3F71F0EBBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.TaskSchedulerTests;
+				PRODUCT_MODULE_NAME = TaskSchedulerTests;
+				PRODUCT_NAME = TaskSchedulerTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaskScheduler.app/Contents/MacOS/TaskScheduler";
+			};
+			name = Debug;
 		};
 		6603526EE05E6BEA6AE708DA /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -339,7 +461,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_NAME = TaskScheduler;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -356,7 +478,28 @@
 				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.macos;
+				PRODUCT_MODULE_NAME = TaskScheduler;
+				PRODUCT_NAME = TaskScheduler;
 				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		D3461D5D5205AF88C3365352 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.TaskSchedulerTests;
+				PRODUCT_MODULE_NAME = TaskSchedulerTests;
+				PRODUCT_NAME = TaskSchedulerTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaskScheduler.app/Contents/MacOS/TaskScheduler";
 			};
 			name = Release;
 		};
@@ -381,7 +524,40 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		96C476E3CE1FF82D5807D21A /* Build configuration list for PBXNativeTarget "TaskSchedulerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D162BEDF0D93F3F71F0EBBF /* Debug */,
+				D3461D5D5205AF88C3365352 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		CA35EF369522F97B53E65B56 /* XCRemoteSwiftPackageReference "GRDB.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		530389C0CEA2AD188852525B /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA35EF369522F97B53E65B56 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+		F4718E753F76A7CDD266A2E1 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CA35EF369522F97B53E65B56 /* XCRemoteSwiftPackageReference "GRDB.swift" */;
+			productName = GRDB;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 41CEB4E39F65A56A5EA7472D /* Project object */;
 }

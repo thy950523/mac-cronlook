@@ -1,0 +1,160 @@
+import Foundation
+import GRDB
+
+// MARK: - GRDB Record 映射
+
+extension TaskModel: FetchableRecord, PersistableRecord {
+    static let databaseTableName = "tasks"
+}
+
+extension ExecutionModel: FetchableRecord, PersistableRecord {
+    static let databaseTableName = "executions"
+}
+
+// MARK: - DatabaseManager
+
+/// SQLite 持久层：建库、迁移和任务/执行记录的 CRUD。
+/// 所有访问经 DatabaseQueue 串行化，线程安全。
+final class DatabaseManager {
+    private let dbQueue: DatabaseQueue
+
+    /// 数据库默认位置：~/Library/Application Support/TaskScheduler/taskscheduler.sqlite
+    static func defaultDatabaseURL() throws -> URL {
+        let appSupport = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        let directory = appSupport.appendingPathComponent("TaskScheduler", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory.appendingPathComponent("taskscheduler.sqlite")
+    }
+
+    convenience init(url: URL) throws {
+        try self.init(queue: DatabaseQueue(path: url.path))
+    }
+
+    /// - Parameter inMemory: true 时使用内存数据库（测试用），默认使用 defaultDatabaseURL()
+    convenience init(inMemory: Bool = false) throws {
+        if inMemory {
+            try self.init(queue: DatabaseQueue())
+        } else {
+            try self.init(url: DatabaseManager.defaultDatabaseURL())
+        }
+    }
+
+    private init(queue: DatabaseQueue) throws {
+        dbQueue = queue
+        try migrator.migrate(dbQueue)
+    }
+
+    // MARK: - Migrations
+
+    private var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("v1_createTasksAndExecutions") { db in
+            try db.create(table: "tasks") { t in
+                t.column("id", .text).primaryKey()
+                t.column("name", .text).notNull()
+                t.column("description", .text)
+                t.column("type", .text).notNull()
+                t.column("command", .text)
+                t.column("script_interpreter", .text)
+                t.column("url", .text)
+                t.column("method", .text)
+                t.column("headers", .text)
+                t.column("body", .text)
+                t.column("trigger_type", .text).notNull()
+                t.column("cron_expression", .text)
+                t.column("enabled", .boolean).notNull().defaults(to: true)
+                t.column("timeout_seconds", .integer).notNull().defaults(to: 300)
+                t.column("retry_count", .integer).notNull().defaults(to: 0)
+                t.column("retry_interval", .integer).notNull().defaults(to: 60)
+                t.column("created_at", .datetime).notNull()
+                t.column("updated_at", .datetime).notNull()
+            }
+            try db.create(table: "executions") { t in
+                t.column("id", .text).primaryKey()
+                t.column("task_id", .text).notNull()
+                    .references("tasks", onDelete: .cascade)
+                t.column("task_name", .text).notNull()
+                t.column("status", .text).notNull()
+                t.column("trigger_source", .text).notNull()
+                t.column("started_at", .datetime)
+                t.column("finished_at", .datetime)
+                t.column("duration_seconds", .double).notNull().defaults(to: 0)
+                t.column("exit_code", .integer)
+                t.column("output", .text)
+                t.column("error_output", .text)
+                t.column("http_status_code", .integer)
+                t.column("http_response_body", .text)
+            }
+            try db.create(index: "idx_executions_task_id", on: "executions", columns: ["task_id"])
+            try db.create(index: "idx_executions_status", on: "executions", columns: ["status"])
+            try db.create(index: "idx_tasks_enabled", on: "tasks", columns: ["enabled"])
+        }
+        return migrator
+    }
+
+    // MARK: - Tasks
+
+    @discardableResult
+    func saveTask(_ task: TaskModel) throws -> TaskModel {
+        try dbQueue.write { db in
+            try task.save(db)
+            return task
+        }
+    }
+
+    func fetchTasks() throws -> [TaskModel] {
+        try dbQueue.read { db in
+            try TaskModel
+                .order(Column("created_at").desc, Column("name"))
+                .fetchAll(db)
+        }
+    }
+
+    func fetchTask(id: UUID) throws -> TaskModel? {
+        try dbQueue.read { db in
+            try TaskModel.fetchOne(db, key: id)
+        }
+    }
+
+    /// 删除任务，其执行记录由外键级联删除
+    @discardableResult
+    func deleteTask(id: UUID) throws -> Bool {
+        try dbQueue.write { db in
+            try TaskModel.deleteOne(db, key: id)
+        }
+    }
+
+    // MARK: - Executions
+
+    @discardableResult
+    func saveExecution(_ execution: ExecutionModel) throws -> ExecutionModel {
+        try dbQueue.write { db in
+            try execution.save(db)
+            return execution
+        }
+    }
+
+    func fetchExecutions(limit: Int = 100) throws -> [ExecutionModel] {
+        try dbQueue.read { db in
+            try ExecutionModel
+                .order(Column("started_at").desc)
+                .limit(limit)
+                .fetchAll(db)
+        }
+    }
+
+    func fetchExecutions(taskId: UUID, limit: Int = 50) throws -> [ExecutionModel] {
+        try dbQueue.read { db in
+            try ExecutionModel
+                .filter(Column("task_id") == taskId)
+                .order(Column("started_at").desc)
+                .limit(limit)
+                .fetchAll(db)
+        }
+    }
+}

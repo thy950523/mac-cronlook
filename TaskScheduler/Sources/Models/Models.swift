@@ -117,6 +117,21 @@ struct TaskModel: Identifiable, Codable, Equatable {
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 
+    /// 数据库列名，与设计文档的 SQLite schema 对齐
+    enum CodingKeys: String, CodingKey {
+        case id, name, description, type, command
+        case scriptInterpreter = "script_interpreter"
+        case url, method, headers, body
+        case trigger = "trigger_type"
+        case cronExpression = "cron_expression"
+        case enabled
+        case timeoutSeconds = "timeout_seconds"
+        case retryCount = "retry_count"
+        case retryInterval = "retry_interval"
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+    }
+
     static func == (lhs: TaskModel, rhs: TaskModel) -> Bool {
         lhs.id == rhs.id
     }
@@ -136,6 +151,23 @@ struct ExecutionModel: Identifiable, Codable {
     var errorOutput: String?
     var httpStatusCode: Int?
     var httpResponseBody: String?
+
+    /// 数据库列名，与设计文档的 SQLite schema 对齐
+    enum CodingKeys: String, CodingKey {
+        case id
+        case taskId = "task_id"
+        case taskName = "task_name"
+        case status
+        case triggerSource = "trigger_source"
+        case startedAt = "started_at"
+        case finishedAt = "finished_at"
+        case durationSeconds = "duration_seconds"
+        case exitCode = "exit_code"
+        case output
+        case errorOutput = "error_output"
+        case httpStatusCode = "http_status_code"
+        case httpResponseBody = "http_response_body"
+    }
 }
 
 struct AppSettings: Codable {

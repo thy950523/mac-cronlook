@@ -9,7 +9,6 @@ options:
 
 settings:
   base:
-    PRODUCT_NAME: TaskScheduler
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
@@ -17,6 +16,11 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     ENABLE_HARDENED_RUNTIME: YES
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    from: "6.0.0"
 
 targets:
   TaskScheduler:
@@ -26,11 +30,43 @@ targets:
       - Sources
     resources:
       - Resources
+    dependencies:
+      - package: GRDB
     settings:
       base:
+        PRODUCT_NAME: TaskScheduler
+        PRODUCT_MODULE_NAME: TaskScheduler
         INFOPLIST_FILE: Resources/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.taskscheduler.macos
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         COMBINE_HIDPI_IMAGES: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: Resources/TaskScheduler.entitlements
+
+  TaskSchedulerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+    dependencies:
+      - target: TaskScheduler
+      - package: GRDB
+    settings:
+      base:
+        PRODUCT_NAME: TaskSchedulerTests
+        PRODUCT_MODULE_NAME: TaskSchedulerTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TaskScheduler.app/Contents/MacOS/TaskScheduler"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  TaskScheduler:
+    build:
+      targets:
+        TaskScheduler: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - TaskSchedulerTests
