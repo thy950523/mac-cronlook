@@ -35,6 +35,9 @@ struct MainContentView: View {
         }
         .frame(minWidth: 900, minHeight: 600)
         .background(theme.background)
+        .onAppear {
+            viewModel.startScheduler()
+        }
         .overlay(alignment: .top) {
             if let message = viewModel.errorMessage {
                 ErrorToast(message: message)

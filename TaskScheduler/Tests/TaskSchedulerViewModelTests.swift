@@ -193,4 +193,68 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         XCTAssertEqual(relaunched.executions.first?.status, .failed)
         XCTAssertTrue(relaunched.executions.first?.errorOutput?.contains("中断") == true)
     }
+
+    // MARK: - 定时调度（T9）
+
+    private func minuteDate(_ hour: Int, _ minute: Int) -> Date {
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        comps.hour = hour
+        comps.minute = minute
+        return Calendar.current.date(from: comps)!
+    }
+
+    func testCronTriggerFiresMatchingTask() throws {
+        let (vm, db) = try makeViewModel()
+        var task = TaskModel(name: "每分钟任务", type: .shell, command: "sleep 3", trigger: .cron, cronExpression: "* * * * *")
+        task.timeoutSeconds = 30
+        vm.createTask(task)
+
+        vm.triggerDueCronTasks(at: minuteDate(10, 30))
+        XCTAssertEqual(vm.executions.count, 1)
+        XCTAssertEqual(vm.executions.first?.triggerSource, "cron")
+        XCTAssertEqual(vm.executions.first?.status, .running)
+
+        // 记录持久化（重启后 running 会被标记中断，但记录本身存在）
+        let relaunched = TaskSchedulerViewModel(database: db)
+        XCTAssertEqual(relaunched.executions.count, 1)
+        XCTAssertEqual(relaunched.executions.first?.triggerSource, "cron")
+    }
+
+    func testCronTriggerSkipsNonMatchingMinute() throws {
+        let (vm, _) = try makeViewModel()
+        vm.createTask(TaskModel(name: "每天九点", type: .shell, command: "echo hi", trigger: .cron, cronExpression: "0 9 * * *"))
+
+        vm.triggerDueCronTasks(at: minuteDate(10, 30))
+        XCTAssertTrue(vm.executions.isEmpty)
+    }
+
+    func testCronTriggerSkipsDisabledAndManualTasks() throws {
+        let (vm, _) = try makeViewModel()
+        var disabled = TaskModel(name: "禁用", type: .shell, command: "echo", trigger: .cron, cronExpression: "* * * * *")
+        disabled.enabled = false
+        vm.createTask(disabled)
+        vm.createTask(TaskModel(name: "手动", type: .shell, command: "echo", trigger: .manual))
+
+        vm.triggerDueCronTasks(at: minuteDate(10, 30))
+        XCTAssertTrue(vm.executions.isEmpty)
+    }
+
+    func testCronTriggerSilentWhenAlreadyRunning() throws {
+        let (vm, _) = try makeViewModel()
+        var task = TaskModel(name: "长任务", type: .shell, command: "sleep 5", trigger: .cron, cronExpression: "* * * * *")
+        task.timeoutSeconds = 30
+        vm.createTask(task)
+
+        vm.triggerDueCronTasks(at: minuteDate(10, 30))
+        vm.triggerDueCronTasks(at: minuteDate(10, 31))
+        XCTAssertEqual(vm.executions.count, 1, "运行中时下一分钟的 cron 触发应被跳过")
+        XCTAssertNil(vm.errorMessage, "cron 触发的跳过不应弹出错误提示")
+    }
+
+    func testCronTriggerSkipsInvalidExpression() throws {
+        let (vm, _) = try makeViewModel()
+        vm.createTask(TaskModel(name: "坏表达式", type: .shell, command: "echo", trigger: .cron, cronExpression: "not valid"))
+        vm.triggerDueCronTasks(at: minuteDate(10, 30))
+        XCTAssertTrue(vm.executions.isEmpty)
+    }
 }

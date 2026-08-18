@@ -76,6 +76,29 @@ class TaskSchedulerViewModel {
         }
     }
 
+    // MARK: - 定时调度（T9）
+
+    private let scheduler = CronScheduler()
+
+    /// 启动每分钟的 cron 检查（App 启动时调用一次，重复调用安全）
+    func startScheduler() {
+        scheduler.start { [weak self] minute in
+            self?.triggerDueCronTasks(at: minute)
+        }
+    }
+
+    /// 触发所有命中该分钟的启用 cron 任务（调度器每分钟调用；测试直接调用）
+    func triggerDueCronTasks(at minute: Date) {
+        for task in tasks {
+            guard task.enabled, task.trigger == .cron,
+                  let expression = task.cronExpression else { continue }
+            guard case .success(let cron) = CronExpression.parse(expression),
+                  cron.matches(minute) else { continue }
+            // cron 触发的并发跳过是正常现象，静默处理（手动触发才提示）
+            executeTask(task, triggerSource: "cron", notifyRejection: false)
+        }
+    }
+
     // MARK: - Actions
 
     func createTask(_ task: TaskModel) {
@@ -144,16 +167,26 @@ class TaskSchedulerViewModel {
     /// 并发规则：不同任务并行；同一任务默认同时只允许一个实例，
     /// settings.allowConcurrentExecution 为 true 时放行。
     func runTask(_ task: TaskModel) {
+        executeTask(task, triggerSource: "manual", notifyRejection: true)
+    }
+
+    private func executeTask(_ task: TaskModel, triggerSource: String, notifyRejection: Bool) {
         guard let task = tasks.first(where: { $0.id == task.id }) else {
-            errorMessage = "任务不存在或已删除，无法执行"
+            if notifyRejection {
+                errorMessage = "任务不存在或已删除，无法执行"
+            }
             return
         }
+        // 禁用的任务只允许手动触发，调度器不会碰它
+        guard triggerSource == "manual" || task.enabled else { return }
         if !settings.allowConcurrentExecution,
            let running = (try? database?.fetchRunningExecution(taskId: task.id)) ?? nil {
-            errorMessage = "任务「\(task.name)」正在执行中（\(running.startedAt.map { Self.timeFormatter.string(from: $0) } ?? "刚刚")开始），已忽略本次触发"
+            if notifyRejection {
+                errorMessage = "任务「\(task.name)」正在执行中（\(running.startedAt.map { Self.timeFormatter.string(from: $0) } ?? "刚刚")开始），已忽略本次触发"
+            }
             return
         }
-        let execution = startExecution(for: task, triggerSource: "manual")
+        let execution = startExecution(for: task, triggerSource: triggerSource)
         let startedAt = Date()
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
