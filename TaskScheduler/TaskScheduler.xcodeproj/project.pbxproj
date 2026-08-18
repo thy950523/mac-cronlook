@@ -17,6 +17,7 @@
 		2AAE49E8D5C6755B45B69400 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF71F4693032867C67396D0 /* TaskListView.swift */; };
 		2BC77BAEDC5D9483FF16BC46 /* TaskSchedulerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */; };
 		463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */; };
+		5DB39C839D008F593F812D21 /* CronExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */; };
 		626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */; };
 		62741B0DE7571420839FC486 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */; };
 		711798754F1DF6A117AFEDA8 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 530389C0CEA2AD188852525B /* GRDB */; };
@@ -27,6 +28,7 @@
 		A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */; };
 		AC716D2EC2657FB4F2BD10AB /* HTTPExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EBCB9D5F17E4904A740250 /* HTTPExecutor.swift */; };
 		CF8FB798240455E84FBAA2EB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E6940E1726598B0AFE108B /* Models.swift */; };
+		D43EE8FDAA79AB54356A7CC3 /* CronExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536B2E5E7FE5A9F397C3C727 /* CronExpression.swift */; };
 		D784182E46DBD717DCD21288 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */; };
 		E4B0C9E8F42572D2A33DCFA5 /* TaskFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5434D06D3071E9676955E0 /* TaskFormView.swift */; };
 		ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */; };
@@ -53,6 +55,7 @@
 		33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedulerViewModel.swift; sourceTree = "<group>"; };
 		473EB986D57995E650E6E1FE /* TaskScheduler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskScheduler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52EBCB9D5F17E4904A740250 /* HTTPExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPExecutor.swift; sourceTree = "<group>"; };
+		536B2E5E7FE5A9F397C3C727 /* CronExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronExpression.swift; sourceTree = "<group>"; };
 		5FF71F4693032867C67396D0 /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
 		63E6940E1726598B0AFE108B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskSchedulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,6 +69,7 @@
 		B81BAA8663867F93DD352834 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		BBC8284C41DF1708AEC35C0C /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 		CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailView.swift; sourceTree = "<group>"; };
+		DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronExpressionTests.swift; sourceTree = "<group>"; };
 		F423D8B59AC1DF525FA0B3D8 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		F6F3C503341ADF78B02EB3FF /* ExecutionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionListView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -150,6 +154,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		7807E8767311F0C364A62179 /* Scheduling */ = {
+			isa = PBXGroup;
+			children = (
+				536B2E5E7FE5A9F397C3C727 /* CronExpression.swift */,
+			);
+			path = Scheduling;
+			sourceTree = "<group>";
+		};
 		ADE5DB28EA880E1F20637D53 = {
 			isa = PBXGroup;
 			children = (
@@ -162,6 +174,7 @@
 		B3B2E779E5ED7D9247529AA5 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */,
 				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
 				261FAC877073938032418171 /* HTTPExecutorTests.swift */,
 				6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */,
@@ -201,6 +214,7 @@
 				BBABC520B97F5082122E5FC5 /* Database */,
 				2D9D3A5717B468C3AED67109 /* Execution */,
 				266997F5871CCEF80B81460C /* Models */,
+				7807E8767311F0C364A62179 /* Scheduling */,
 				26D046FAAE5EB859F3CFF1B0 /* Utilities */,
 				655B615B6EC1EB2E3590ED85 /* ViewModels */,
 				E88C179CCF5CA02CA5178B3F /* Views */,
@@ -295,6 +309,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D43EE8FDAA79AB54356A7CC3 /* CronExpression.swift in Sources */,
 				A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */,
 				766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */,
 				0DD74F4035598E9F4CC55981 /* ExecutionListView.swift in Sources */,
@@ -320,6 +335,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5DB39C839D008F593F812D21 /* CronExpressionTests.swift in Sources */,
 				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
 				29037FA57BC8379E71693DDF /* HTTPExecutorTests.swift in Sources */,
 				463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */,

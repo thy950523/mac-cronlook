@@ -51,7 +51,23 @@ struct TaskFormView: View {
     var isValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty &&
         ((taskType == .http) ? !url.isEmpty : !command.isEmpty) &&
-        ((trigger == .cron) ? !cronExpression.isEmpty : true)
+        ((trigger == .cron) ? cronParsed != nil : true)
+    }
+
+    private var cronParsed: CronExpression? {
+        guard case .success(let cron) = CronExpression.parse(cronExpression) else { return nil }
+        return cron
+    }
+
+    /// cron 输入的实时反馈：解析成功给中文描述，失败给错误原因
+    private var cronFeedback: (text: String, isError: Bool)? {
+        guard !cronExpression.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        switch CronExpression.parse(cronExpression) {
+        case .success(let cron):
+            return (cron.humanDescription, false)
+        case .failure(let error):
+            return (error.message, true)
+        }
     }
 
     var body: some View {
@@ -171,10 +187,10 @@ struct TaskFormView: View {
                                         .stroke(theme.borderSubtle, lineWidth: 1)
                                 )
 
-                            if !cronExpression.isEmpty {
-                                Text(cronHumanDescription)
+                            if let feedback = cronFeedback {
+                                Text(feedback.text)
                                     .font(DesignToken.Typography.uiFont(size: 12))
-                                    .foregroundColor(theme.textTertiary)
+                                    .foregroundColor(feedback.isError ? DesignToken.Colors.statusFailed : theme.textTertiary)
                             }
                         }
                     }
@@ -231,40 +247,6 @@ struct TaskFormView: View {
         .onAppear {
             loadTaskData()
         }
-    }
-
-    private var cronHumanDescription: String {
-        let parts = cronExpression.split(separator: " ")
-        guard parts.count == 5 else { return "无效的 cron 表达式" }
-
-        let minute = String(parts[0])
-        let hour = String(parts[1])
-        let weekday = String(parts[4])
-
-        var description = ""
-
-        if minute.starts(with: "*/") {
-            let interval = minute.dropFirst(2)
-            description = "每\(interval)分钟"
-        }
-
-        if hour != "*" {
-            if hour.starts(with: "*/") {
-                let interval = hour.dropFirst(2)
-                description += "每\(interval)小时"
-            } else {
-                description += " \(hour)点"
-            }
-        }
-
-        if weekday != "*" {
-            let weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
-            if let w = Int(weekday), w >= 0 && w <= 6 {
-                description += " \(weekdays[w])"
-            }
-        }
-
-        return description.isEmpty ? "定时执行" : description
     }
 
     private func loadTaskData() {
