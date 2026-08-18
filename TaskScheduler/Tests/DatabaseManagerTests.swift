@@ -182,23 +182,36 @@ final class DatabaseManagerTests: XCTestCase {
         XCTAssertEqual(running?.status, .running)
     }
 
-    func testInterruptRunningExecutions() throws {
+    func testInterruptRunningExecutionsScopedByOwnerPID() throws {
         let task = makeTask()
         try db.saveTask(task)
-        try db.saveExecution(makeExecution(taskId: task.id, status: .running))
-        try db.saveExecution(makeExecution(taskId: task.id, status: .success))
 
-        let interrupted = try db.interruptRunningExecutions()
-        XCTAssertEqual(interrupted, 1)
+        var foreign = makeExecution(taskId: task.id, status: .running)
+        foreign.ownerPid = 111
+        try db.saveExecution(foreign)
+
+        var own = makeExecution(taskId: task.id, status: .running)
+        own.ownerPid = 222
+        try db.saveExecution(own)
+
+        var legacy = makeExecution(taskId: task.id, status: .running)
+        legacy.ownerPid = nil // v1 历史遗留
+        try db.saveExecution(legacy)
+
+        // 进程 222 启动：其他进程与历史遗留的 running 记录被清理，自己的不动
+        let interrupted = try db.interruptRunningExecutions(exceptOwnerPID: 222)
+        XCTAssertEqual(interrupted, 2)
 
         let executions = try db.fetchExecutions(taskId: task.id)
-        XCTAssertEqual(executions.filter { $0.status == .failed }.count, 1)
-        XCTAssertEqual(executions.filter { $0.status == .success }.count, 1)
-        let failed = try XCTUnwrap(executions.first { $0.status == .failed })
-        XCTAssertTrue(failed.errorOutput?.contains("中断") == true)
-        XCTAssertNotNil(failed.finishedAt)
+        XCTAssertEqual(executions.filter { $0.status == .running }.count, 1)
+        XCTAssertEqual(
+            executions.first { $0.status == .running }?.ownerPid, 222,
+            "当前进程自己的运行记录不应被清理")
+        XCTAssertEqual(
+            executions.first { $0.ownerPid == 111 }?.status, .failed,
+            "属于其他进程的运行记录会被标记中断")
 
-        // 无 running 记录时幂等
-        XCTAssertEqual(try db.interruptRunningExecutions(), 0)
+        // 无可清理记录时幂等
+        XCTAssertEqual(try db.interruptRunningExecutions(exceptOwnerPID: 222), 0)
     }
 }

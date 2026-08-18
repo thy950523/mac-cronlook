@@ -17,6 +17,7 @@
 		2AAE49E8D5C6755B45B69400 /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF71F4693032867C67396D0 /* TaskListView.swift */; };
 		2BC77BAEDC5D9483FF16BC46 /* TaskSchedulerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */; };
 		463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */; };
+		5B9457F6CBEB3EC89404C0D5 /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 300512FB20256C2DE30CB529 /* MCPServer.swift */; };
 		5DB39C839D008F593F812D21 /* CronExpressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */; };
 		626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */; };
 		62741B0DE7571420839FC486 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */; };
@@ -27,12 +28,15 @@
 		A1343BFF82F9AE156F05620A /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B81BAA8663867F93DD352834 /* SidebarView.swift */; };
 		A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9924742E8E577E4B45E9EBBC /* DatabaseManager.swift */; };
 		AC716D2EC2657FB4F2BD10AB /* HTTPExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52EBCB9D5F17E4904A740250 /* HTTPExecutor.swift */; };
+		AF88D6EDE93B57569C7ACBBB /* MCPService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFADD711DC1E2333AEDEBF9F /* MCPService.swift */; };
 		CF8FB798240455E84FBAA2EB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E6940E1726598B0AFE108B /* Models.swift */; };
+		CFB35A7B5BC071F1C62EFC3D /* ExecutionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70D8C6A29A3067D363B7E76 /* ExecutionRunner.swift */; };
 		D19892767EE21B14CB73112B /* CronScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9150699E0831755CDC26D3 /* CronScheduler.swift */; };
 		D43EE8FDAA79AB54356A7CC3 /* CronExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536B2E5E7FE5A9F397C3C727 /* CronExpression.swift */; };
 		D784182E46DBD717DCD21288 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */; };
 		E4B0C9E8F42572D2A33DCFA5 /* TaskFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5434D06D3071E9676955E0 /* TaskFormView.swift */; };
 		ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */; };
+		FA7620E9E572DBA0FA131572 /* MCPServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BE8C2182575030C6E48C7A /* MCPServerTests.swift */; };
 		FB0EB837267AD793F53F3354 /* OutputCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A82DF5111E158BE08E6F8C2 /* OutputCodec.swift */; };
 /* End PBXBuildFile section */
 
@@ -51,9 +55,11 @@
 		1A82DF5111E158BE08E6F8C2 /* OutputCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputCodec.swift; sourceTree = "<group>"; };
 		1E77340677B99FBADA92A336 /* DetailContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailContentView.swift; sourceTree = "<group>"; };
 		20887DB0AFA9FAF24A3E3EDF /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		24BE8C2182575030C6E48C7A /* MCPServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServerTests.swift; sourceTree = "<group>"; };
 		261FAC877073938032418171 /* HTTPExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPExecutorTests.swift; sourceTree = "<group>"; };
 		2643C71E697562DC581D3301 /* TaskSchedulerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedulerApp.swift; sourceTree = "<group>"; };
 		2B9150699E0831755CDC26D3 /* CronScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronScheduler.swift; sourceTree = "<group>"; };
+		300512FB20256C2DE30CB529 /* MCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServer.swift; sourceTree = "<group>"; };
 		33D13A857A9B498217CFAAFD /* TaskSchedulerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedulerViewModel.swift; sourceTree = "<group>"; };
 		473EB986D57995E650E6E1FE /* TaskScheduler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskScheduler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		52EBCB9D5F17E4904A740250 /* HTTPExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPExecutor.swift; sourceTree = "<group>"; };
@@ -71,9 +77,11 @@
 		B81BAA8663867F93DD352834 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		BBC8284C41DF1708AEC35C0C /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 		CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailView.swift; sourceTree = "<group>"; };
+		D70D8C6A29A3067D363B7E76 /* ExecutionRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionRunner.swift; sourceTree = "<group>"; };
 		DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CronExpressionTests.swift; sourceTree = "<group>"; };
 		F423D8B59AC1DF525FA0B3D8 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		F6F3C503341ADF78B02EB3FF /* ExecutionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionListView.swift; sourceTree = "<group>"; };
+		FFADD711DC1E2333AEDEBF9F /* MCPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -115,6 +123,7 @@
 		2D9D3A5717B468C3AED67109 /* Execution */ = {
 			isa = PBXGroup;
 			children = (
+				D70D8C6A29A3067D363B7E76 /* ExecutionRunner.swift */,
 				52EBCB9D5F17E4904A740250 /* HTTPExecutor.swift */,
 				1A82DF5111E158BE08E6F8C2 /* OutputCodec.swift */,
 				7BD311883E0A2A66A62619AC /* ScriptExecutor.swift */,
@@ -180,10 +189,20 @@
 				DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */,
 				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
 				261FAC877073938032418171 /* HTTPExecutorTests.swift */,
+				24BE8C2182575030C6E48C7A /* MCPServerTests.swift */,
 				6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */,
 				0CE483BED0B3C9F7C22844D9 /* TaskSchedulerViewModelTests.swift */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		BA6205E433E997609AD70E4C /* MCP */ = {
+			isa = PBXGroup;
+			children = (
+				300512FB20256C2DE30CB529 /* MCPServer.swift */,
+				FFADD711DC1E2333AEDEBF9F /* MCPService.swift */,
+			);
+			path = MCP;
 			sourceTree = "<group>";
 		};
 		BBABC520B97F5082122E5FC5 /* Database */ = {
@@ -216,6 +235,7 @@
 				45BEBAD1B47209BAD804A981 /* Components */,
 				BBABC520B97F5082122E5FC5 /* Database */,
 				2D9D3A5717B468C3AED67109 /* Execution */,
+				BA6205E433E997609AD70E4C /* MCP */,
 				266997F5871CCEF80B81460C /* Models */,
 				7807E8767311F0C364A62179 /* Scheduling */,
 				26D046FAAE5EB859F3CFF1B0 /* Utilities */,
@@ -317,8 +337,11 @@
 				A9CF2BBA2DF76E9A21727817 /* DatabaseManager.swift in Sources */,
 				766DE18681F7A63F66A80780 /* DetailContentView.swift in Sources */,
 				0DD74F4035598E9F4CC55981 /* ExecutionListView.swift in Sources */,
+				CFB35A7B5BC071F1C62EFC3D /* ExecutionRunner.swift in Sources */,
 				AC716D2EC2657FB4F2BD10AB /* HTTPExecutor.swift in Sources */,
 				0FF30E824A41909B9C86A820 /* LiquidGlass.swift in Sources */,
+				5B9457F6CBEB3EC89404C0D5 /* MCPServer.swift in Sources */,
+				AF88D6EDE93B57569C7ACBBB /* MCPService.swift in Sources */,
 				ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */,
 				CF8FB798240455E84FBAA2EB /* Models.swift in Sources */,
 				FB0EB837267AD793F53F3354 /* OutputCodec.swift in Sources */,
@@ -342,6 +365,7 @@
 				5DB39C839D008F593F812D21 /* CronExpressionTests.swift in Sources */,
 				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
 				29037FA57BC8379E71693DDF /* HTTPExecutorTests.swift in Sources */,
+				FA7620E9E572DBA0FA131572 /* MCPServerTests.swift in Sources */,
 				463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */,
 				626E286FB90656BC9CD77702 /* TaskSchedulerViewModelTests.swift in Sources */,
 			);

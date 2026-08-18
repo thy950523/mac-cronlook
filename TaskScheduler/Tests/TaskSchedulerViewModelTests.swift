@@ -77,7 +77,11 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         XCTAssertEqual(vm.executions.first?.status, .running)
         XCTAssertEqual(vm.executions.first?.triggerSource, "manual")
 
-        // 模拟重启：上次会话残留的运行记录会被标记为中断失败（进程已不存在）
+        // 模拟上次会话退出：运行记录归属一个已死的进程
+        var stale = try XCTUnwrap(try db.fetchRunningExecution(taskId: vm.tasks[0].id))
+        stale.ownerPid = 12345
+        try db.saveExecution(stale)
+
         let relaunched = TaskSchedulerViewModel(database: db)
         XCTAssertEqual(relaunched.executions.first?.status, .failed)
     }
@@ -183,15 +187,26 @@ final class TaskSchedulerViewModelTests: XCTestCase {
         let db = try DatabaseManager(inMemory: true)
         let first = TaskSchedulerViewModel(database: db)
         first.createTask(TaskModel(name: "中断任务", type: .shell, command: "echo", trigger: .manual))
-        // 直接落一条 running 记录，模拟上次会话退出时执行被打断
-        try db.saveExecution(
-            ExecutionModel(
-                taskId: first.tasks[0].id, taskName: "中断任务",
-                status: .running, triggerSource: "manual", startedAt: Date()))
+        // 模拟上次会话（其他进程 PID）退出时执行被打断
+        var stale = ExecutionModel(
+            taskId: first.tasks[0].id, taskName: "中断任务",
+            status: .running, triggerSource: "manual", startedAt: Date())
+        stale.ownerPid = 12345
+        try db.saveExecution(stale)
 
         let relaunched = TaskSchedulerViewModel(database: db)
         XCTAssertEqual(relaunched.executions.first?.status, .failed)
         XCTAssertTrue(relaunched.executions.first?.errorOutput?.contains("中断") == true)
+
+        // 属于当前进程的运行记录（如并存的 MCP Server 触发）不应被清理
+        var live = ExecutionModel(
+            taskId: first.tasks[0].id, taskName: "中断任务",
+            status: .running, triggerSource: "mcp", startedAt: Date())
+        live.ownerPid = Int(ProcessInfo.processInfo.processIdentifier)
+        try db.saveExecution(live)
+        let again = TaskSchedulerViewModel(database: db)
+        XCTAssertEqual(
+            again.executions.first { $0.triggerSource == "mcp" }?.status, .running)
     }
 
     // MARK: - 定时调度（T9）

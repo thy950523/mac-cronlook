@@ -32,7 +32,13 @@ final class DatabaseManager {
     }
 
     convenience init(url: URL) throws {
-        try self.init(queue: DatabaseQueue(path: url.path))
+        var config = Configuration()
+        // GUI 与 MCP Server 两个进程会同时读写：WAL + 忙等待，避免 database is locked
+        config.busyMode = .timeout(5)
+        config.prepareDatabase { db in
+            try db.execute(sql: "PRAGMA journal_mode=WAL")
+        }
+        try self.init(queue: DatabaseQueue(path: url.path, configuration: config))
     }
 
     /// - Parameter inMemory: true 时使用内存数据库（测试用），默认使用 defaultDatabaseURL()
@@ -93,6 +99,12 @@ final class DatabaseManager {
             try db.create(index: "idx_executions_task_id", on: "executions", columns: ["task_id"])
             try db.create(index: "idx_executions_status", on: "executions", columns: ["status"])
             try db.create(index: "idx_tasks_enabled", on: "tasks", columns: ["enabled"])
+        }
+        // v2: 执行记录归属进程标记（多进程共存时只清理确实已死的运行记录）
+        migrator.registerMigration("v2_execution_owner_pid") { db in
+            try db.alter(table: "executions") { t in
+                t.add(column: "owner_pid", .integer)
+            }
         }
         return migrator
     }
@@ -158,6 +170,12 @@ final class DatabaseManager {
         }
     }
 
+    func fetchExecution(id: UUID) throws -> ExecutionModel? {
+        try dbQueue.read { db in
+            try ExecutionModel.fetchOne(db, key: id)
+        }
+    }
+
     /// 某任务当前是否有运行中的执行
     func fetchRunningExecution(taskId: UUID) throws -> ExecutionModel? {
         try dbQueue.read { db in
@@ -167,15 +185,19 @@ final class DatabaseManager {
         }
     }
 
-    /// 应用重启时调用：上次会话残留的 running 记录已无进程依附，标记为失败
+    /// 把不属于存活进程的 running 记录标记为失败。
+    /// owner_pid 为当前进程的记录不动（可能属于仍在运行的其他进程，如 MCP Server）；
+    /// owner_pid 为空的历史遗留记录视为已死。
     @discardableResult
-    func interruptRunningExecutions() throws -> Int {
+    func interruptRunningExecutions(exceptOwnerPID pid: Int32) throws -> Int {
         try dbQueue.write { db in
             try ExecutionModel
-                .filter(Column("status") == ExecutionStatus.running.rawValue)
+                .filter(
+                    Column("status") == ExecutionStatus.running.rawValue
+                        && (Column("owner_pid") == nil || Column("owner_pid") != Int(pid)))
                 .updateAll(db, [
                     Column("status").set(to: ExecutionStatus.failed.rawValue),
-                    Column("error_output").set(to: "应用退出时执行被中断，结果未记录"),
+                    Column("error_output").set(to: "所属进程已退出，执行被中断，结果未记录"),
                     Column("finished_at").set(to: Date()),
                 ])
         }

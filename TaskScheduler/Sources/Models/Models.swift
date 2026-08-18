@@ -151,6 +151,9 @@ struct ExecutionModel: Identifiable, Codable {
     var errorOutput: String?
     var httpStatusCode: Int?
     var httpResponseBody: String?
+    /// 创建该执行的进程 PID：GUI 与 MCP Server 共用一库，
+    /// 用于重启时只清理"确实已死"的运行中记录（owner_pid 为空视为历史遗留，同样清理）
+    var ownerPid: Int? = Int(ProcessInfo.processInfo.processIdentifier)
 
     /// 数据库列名，与设计文档的 SQLite schema 对齐
     enum CodingKeys: String, CodingKey {
@@ -167,6 +170,7 @@ struct ExecutionModel: Identifiable, Codable {
         case errorOutput = "error_output"
         case httpStatusCode = "http_status_code"
         case httpResponseBody = "http_response_body"
+        case ownerPid = "owner_pid"
     }
 }
 

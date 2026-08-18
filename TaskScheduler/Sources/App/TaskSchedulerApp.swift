@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 @main
 struct TaskSchedulerApp: App {
@@ -37,6 +38,10 @@ struct MainContentView: View {
         .background(theme.background)
         .onAppear {
             viewModel.startScheduler()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // 其他进程（MCP Server）可能写入了新数据，切回窗口时自动刷新
+            viewModel.reloadData()
         }
         .overlay(alignment: .top) {
             if let message = viewModel.errorMessage {

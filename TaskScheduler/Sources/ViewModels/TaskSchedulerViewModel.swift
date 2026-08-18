@@ -35,9 +35,10 @@ class TaskSchedulerViewModel {
             self.database = nil
             errorMessage = "无法打开本地数据库，本次会话的数据不会保存"
         }
-        // 上次会话退出时仍在运行的记录已无进程依附，标记为中断失败
+        // 清理"确实已死"的运行记录（其他存活进程如 MCP Server 拥有的记录不动）
         if let database {
-            _ = try? database.interruptRunningExecutions()
+            _ = try? database.interruptRunningExecutions(
+                exceptOwnerPID: ProcessInfo.processInfo.processIdentifier)
         }
         reloadData()
     }
@@ -186,100 +187,16 @@ class TaskSchedulerViewModel {
             }
             return
         }
-        let execution = startExecution(for: task, triggerSource: triggerSource)
-        let startedAt = Date()
-
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result: (status: ExecutionStatus, exitCode: Int?, output: String?,
-                         errorOutput: String?, httpStatusCode: Int?, httpResponseBody: String?)
-            switch task.type {
-            case .http:
-                let http = HTTPExecutor.run(
-                    url: task.url ?? "",
-                    method: task.method ?? "GET",
-                    headers: task.headers,
-                    body: task.body,
-                    timeoutSeconds: task.timeoutSeconds
-                )
-                result = (
-                    http.timedOut ? .timeout : (http.succeeded ? .success : .failed),
-                    nil, nil,
-                    http.errorOutput.isEmpty ? nil : http.errorOutput,
-                    http.httpStatusCode,
-                    http.responseBody.isEmpty ? nil : http.responseBody
-                )
-            case .shell, .python:
-                let script = ScriptExecutor.run(
-                    command: task.command ?? "",
-                    interpreter: ScriptExecutor.resolveInterpreter(for: task),
-                    timeoutSeconds: task.timeoutSeconds
-                )
-                result = (
-                    script.timedOut ? .timeout : (script.exitCode == 0 ? .success : .failed),
-                    Int(script.exitCode),
-                    script.output,
-                    script.errorOutput.isEmpty ? nil : script.errorOutput,
-                    nil, nil
-                )
-            }
-
-            let finishedAt = Date()
-            DispatchQueue.main.async {
-                self?.completeExecution(
-                    id: execution.id,
-                    status: result.status,
-                    finishedAt: finishedAt,
-                    duration: finishedAt.timeIntervalSince(startedAt),
-                    exitCode: result.exitCode,
-                    output: result.output,
-                    errorOutput: result.errorOutput,
-                    httpStatusCode: result.httpStatusCode,
-                    httpResponseBody: result.httpResponseBody
-                )
-            }
-        }
-    }
-
-    private func startExecution(for task: TaskModel, triggerSource: String) -> ExecutionModel {
-        let execution = ExecutionModel(
-            taskId: task.id,
-            taskName: task.name,
-            status: .running,
-            triggerSource: triggerSource,
-            startedAt: Date()
-        )
-        do {
-            try database?.saveExecution(execution)
-        } catch {
-            errorMessage = "记录执行失败：\(error.localizedDescription)"
+        let execution = ExecutionRunner.start(task, database: database, triggerSource: triggerSource) { [weak self] finished in
+            self?.syncFinishedExecution(finished)
         }
         executions.insert(execution, at: 0)
-        return execution
     }
 
-    private func completeExecution(
-        id: UUID,
-        status: ExecutionStatus,
-        finishedAt: Date,
-        duration: TimeInterval,
-        exitCode: Int? = nil,
-        output: String? = nil,
-        errorOutput: String? = nil,
-        httpStatusCode: Int? = nil,
-        httpResponseBody: String? = nil
-    ) {
-        guard let index = executions.firstIndex(where: { $0.id == id }) else { return }
-        var execution = executions[index]
-        execution.status = status
-        execution.finishedAt = finishedAt
-        execution.durationSeconds = duration
-        execution.exitCode = exitCode
-        execution.output = output
-        execution.errorOutput = errorOutput
-        execution.httpStatusCode = httpStatusCode
-        execution.httpResponseBody = httpResponseBody
-        executions[index] = execution
-        _ = try? database?.saveExecution(execution)
+    /// 引擎完成后把最终记录同步进内存数组（GUI 实时刷新）
+    private func syncFinishedExecution(_ finished: ExecutionModel) {
+        guard let index = executions.firstIndex(where: { $0.id == finished.id }) else { return }
+        executions[index] = finished
     }
 
     func executionsForTask(_ task: TaskModel) -> [ExecutionModel] {
