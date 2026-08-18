@@ -1,0 +1,389 @@
+<title>TaskScheduler 图标简报</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --ground: #FAFAFC;
+    --surface: #FFFFFF;
+    --surface-sunk: #F2F2F6;
+    --border: #E1E1E9;
+    --border-strong: #C9C9D4;
+    --ink: #16161A;
+    --ink-2: #55555F;
+    --ink-3: #8A8A96;
+    --accent: #0A6FD8;
+    --accent-2: #4F4DD4;
+    --ok: #21A84A;
+    --bad: #E0322A;
+    --warn: #C87A00;
+    --idle: #8E8E93;
+    --shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 8px 24px -12px rgba(20, 20, 40, .12);
+
+    --f-display: "Archivo", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --f-body: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #131317;
+      --surface: #1C1C21;
+      --surface-sunk: #24242B;
+      --border: #32323B;
+      --border-strong: #45454F;
+      --ink: #F3F3F6;
+      --ink-2: #A9A9B4;
+      --ink-3: #74747F;
+      --accent: #4DA3FF;
+      --accent-2: #8B89F5;
+      --ok: #34C759;
+      --bad: #FF564C;
+      --warn: #FFA51F;
+      --idle: #98989F;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -12px rgba(0, 0, 0, .6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #131317;
+    --surface: #1C1C21;
+    --surface-sunk: #24242B;
+    --border: #32323B;
+    --border-strong: #45454F;
+    --ink: #F3F3F6;
+    --ink-2: #A9A9B4;
+    --ink-3: #74747F;
+    --accent: #4DA3FF;
+    --accent-2: #8B89F5;
+    --ok: #34C759;
+    --bad: #FF564C;
+    --warn: #FFA51F;
+    --idle: #98989F;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 72px 28px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -.022em;
+    text-wrap: balance;
+    margin: 14px 0 0;
+  }
+
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 21px;
+    letter-spacing: -.012em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -.005em;
+    margin: 0;
+  }
+
+  p { margin: 0; max-width: 66ch; }
+
+  section { display: flex; flex-direction: column; gap: 20px; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-head .eyebrow { margin-left: auto; }
+
+  /* ---- hero ---- */
+  .thesis {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(18px, 2.6vw, 23px);
+    line-height: 1.46;
+    letter-spacing: -.012em;
+    color: var(--ink);
+    max-width: 30ch;
+    margin-top: 26px;
+    padding-left: 18px;
+    border-left: 3px solid var(--accent);
+  }
+  .thesis em {
+    font-style: normal;
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 24%, transparent) 62%);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 30px;
+  }
+  .chip {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    padding: 5px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+  .chip b { color: var(--ink); font-weight: 500; }
+
+  /* ---- two audiences ---- */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card p { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+  .card .who {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ---- capabilities ---- */
+  .caps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cap {
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cap .k { font-weight: 600; font-size: 14.5px; }
+  .cap .v { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .cap .v code {
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    background: var(--surface-sunk);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* ---- ranked imagery ---- */
+  .ranked { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .rank {
+    background: var(--surface);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 20px;
+    align-items: baseline;
+  }
+  .rank .why { grid-column: 1; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .fit { display: flex; gap: 4px; grid-row: 1; grid-column: 2; align-self: center; }
+  .fit i {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .fit i.on { background: var(--accent); }
+
+  /* ---- swatches ---- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .sw { display: flex; flex-direction: column; gap: 7px; }
+  .sw .chipbox {
+    height: 62px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .sw .name { font-size: 13px; font-weight: 500; }
+  .sw .hex {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .states { display: flex; flex-wrap: wrap; gap: 18px; }
+  .state { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+  .state i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .state code { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
+
+  /* ---- direction callout ---- */
+  .callout {
+    background: var(--surface-sunk);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 8px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .callout p { font-size: 14.5px; line-height: 1.65; color: var(--ink-2); max-width: none; }
+
+  .refs { font-size: 14.5px; color: var(--ink-2); }
+  .refs b { color: var(--ink); font-weight: 600; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    font-size: 13px;
+    color: var(--ink-3);
+    max-width: 66ch;
+  }
+  footer code { font-family: var(--f-mono); font-size: 12px; }
+</style>
+
+<div class="page">
+
+  <header>
+    <div class="eyebrow">产品简报 · 供图标设计参考</div>
+    <h1>TaskScheduler</h1>
+    <div class="thesis">一个跑在 macOS 本地的<em>定时任务中台</em>——人在界面里管任务，AI Agent 通过 MCP 直接注册和触发。</div>
+    <div class="meta">
+      <span class="chip"><b>平台</b> macOS 原生</span>
+      <span class="chip"><b>技术</b> SwiftUI · SQLite</span>
+      <span class="chip"><b>接口</b> MCP stdio</span>
+      <span class="chip"><b>状态</b> 核心能力已跑通</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>它解决什么问题</h2><span class="eyebrow">Problem</span></div>
+    <p>以前每次想跑个定时脚本——每天抓数据、定时 ping 接口、跑个数据处理——都要单独搭一套调度、写 launchd plist、自己记日志。这个 App 把这件事收成一个统一入口：注册一次，之后谁都能用。包括你自己点界面，也包括 Claude Code 之类的 coding agent 直接调 MCP 工具。</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>两类用户，一套内核</h2><span class="eyebrow">Audience</span></div>
+    <div class="split">
+      <div class="card">
+        <div class="who">人</div>
+        <h3>打开 App 直接管</h3>
+        <p>SwiftUI 界面里创建和编辑任务、翻执行历史、手动点一下就执行。侧边栏四个入口：任务、执行记录、MCP 状态、设置。</p>
+      </div>
+      <div class="card">
+        <div class="who">AI Agent</div>
+        <h3>调 MCP 工具</h3>
+        <p>通过 stdio 协议调用 9 个工具——注册任务、触发执行、查结果。配一行就能接，不用自己维护脚本和调度。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>已经做出来的能力</h2><span class="eyebrow">Shipped</span></div>
+    <div class="caps">
+      <div class="cap"><div class="k">三种任务类型</div><div class="v">Shell 脚本、Python 脚本、HTTP 请求</div></div>
+      <div class="cap"><div class="k">两种触发方式</div><div class="v">手动点一下，或 cron 定时（<code>0 9 * * 1-5</code>）</div></div>
+      <div class="cap"><div class="k">真实执行引擎</div><div class="v">起本地进程跑，捕获 stdout / stderr / 退出码</div></div>
+      <div class="cap"><div class="k">超时强杀</div><div class="v">默认 5 分钟，按任务可配</div></div>
+      <div class="cap"><div class="k">并发控制</div><div class="v">同任务单实例，不同任务并行</div></div>
+      <div class="cap"><div class="k">失败自动重试</div><div class="v">按任务配置次数与间隔</div></div>
+      <div class="cap"><div class="k">完整执行历史</div><div class="v">时间、耗时、状态、输出全存 SQLite</div></div>
+      <div class="cap"><div class="k">数据全在本地</div><div class="v">不依赖任何云服务</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>核心意象</h2><span class="eyebrow">按贴合度排序</span></div>
+    <div class="ranked">
+      <div class="rank">
+        <h3>时钟 / 时间</h3>
+        <div class="fit"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="why">它的本质就是定时器。<code style="font-family:var(--f-mono);font-size:12.5px">clock</code> 是 App 里出现最多的符号。</div>
+      </div>
+      <div class="rank">
+        <h3>枢纽 / 分发</h3>
+        <div class="fit"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="why">一个中心点向外连接多个 agent——这是它区别于普通 cron GUI 的地方。</div>
+      </div>
+      <div class="rank">
+        <h3>齿轮 / 机器</h3>
+        <div class="fit"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="why">任务在自动运转，无人值守。但齿轮容易和"设置"混淆。</div>
+      </div>
+      <div class="rank">
+        <h3>终端 / 命令行</h3>
+        <div class="fit"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="why">执行的是脚本，可以用 <code style="font-family:var(--f-mono);font-size:12.5px">&gt;</code> 或光标下划线暗示。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>现有色板</h2><span class="eyebrow">App 里真实在用</span></div>
+    <div class="swatches">
+      <div class="sw"><div class="chipbox" style="background:linear-gradient(135deg,#0A84FF,#5E5CE6)"></div><div class="name">品牌渐变</div><div class="hex">#0A84FF → #5E5CE6</div></div>
+      <div class="sw"><div class="chipbox" style="background:#0A84FF"></div><div class="name">主蓝</div><div class="hex">#0A84FF</div></div>
+      <div class="sw"><div class="chipbox" style="background:#5E5CE6"></div><div class="name">紫</div><div class="hex">#5E5CE6</div></div>
+      <div class="sw"><div class="chipbox" style="background:#1C1C1E"></div><div class="name">深色底</div><div class="hex">#1C1C1E</div></div>
+    </div>
+    <div class="states">
+      <span class="state"><i style="background:#34C759"></i>成功 <code>#34C759</code></span>
+      <span class="state"><i style="background:#FF453A"></i>失败 <code>#FF453A</code></span>
+      <span class="state"><i style="background:#0A84FF"></i>运行中 <code>#0A84FF</code></span>
+      <span class="state"><i style="background:#FF9F0A"></i>警告 <code>#FF9F0A</code></span>
+      <span class="state"><i style="background:#8E8E93"></i>等待 <code>#8E8E93</code></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>气质与方向</h2><span class="eyebrow">Direction</span></div>
+    <p class="refs">本地、可靠、克制、开发者工具。不该是花哨的卡通感，应该像 <b>Xcode</b> / <b>Transmit</b> / <b>Proxyman</b> 那一档——干净的几何形，加一点材质光泽。App 界面本身是 Apple HIG 风格配液态玻璃质感，深浅主题双支持。</p>
+    <div class="callout">
+      <h3>一个可能的起点</h3>
+      <p>深色圆角矩形底 + 蓝紫渐变，中心一个抽象时钟，但指针换成终端光标或斜线（<code style="font-family:var(--f-mono)">/</code>，暗示 cron 表达式的斜杠）。几条细线从中心向外发散，暗示"分发给多个 agent"。</p>
+    </div>
+  </section>
+
+  <footer>
+    命名还没定稿：仓库目录叫 <code>mac-cronlook</code>，App 内部名 <code>TaskScheduler</code>。如果图标方向定下来，名字可以一起调。
+  </footer>
+
+</div>
