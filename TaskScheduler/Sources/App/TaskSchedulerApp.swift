@@ -1,7 +1,36 @@
 import SwiftUI
 import AppKit
 
+/// 进程入口：`TaskScheduler mcp` 进入 MCP stdio Server 模式（agent 接入用），其余启动 GUI。
 @main
+enum TaskSchedulerEntry {
+    static func main() {
+        let arguments = CommandLine.arguments
+        if arguments.contains("mcp") || arguments.contains("--mcp") {
+            runMCPServer()
+        } else {
+            TaskSchedulerApp.main()
+        }
+    }
+
+    private static func runMCPServer() {
+        do {
+            let database = try DatabaseManager()
+            // 清理本进程前代残留的运行记录（GUI 等其他存活进程的记录不动）
+            _ = try database.interruptRunningExecutions(
+                exceptOwnerPID: ProcessInfo.processInfo.processIdentifier)
+            FileHandle.standardError.write(
+                Data("TaskScheduler MCP server running (stdio)\n".utf8))
+            MCPServer(service: MCPService(database: database)).run()
+            exit(0)
+        } catch {
+            FileHandle.standardError.write(
+                Data("MCP server 启动失败：\(error)\n".utf8))
+            exit(1)
+        }
+    }
+}
+
 struct TaskSchedulerApp: App {
     @State private var themeManager = ThemeManager()
     @State private var viewModel = TaskSchedulerViewModel()
