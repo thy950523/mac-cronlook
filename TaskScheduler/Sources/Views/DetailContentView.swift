@@ -17,7 +17,7 @@ struct DetailContentView: View {
                 case .settings:
                     SettingsView(themeManager: themeManager)
                 case .mcpStatus:
-                    MCPStatusView(themeManager: themeManager)
+                    MCPStatusView(viewModel: viewModel, themeManager: themeManager)
                 }
             }
         }

@@ -170,6 +170,24 @@ final class DatabaseManager {
         }
     }
 
+    func fetchExecutions(triggerSource: String, limit: Int = 10) throws -> [ExecutionModel] {
+        try dbQueue.read { db in
+            try ExecutionModel
+                .filter(Column("trigger_source") == triggerSource)
+                .order(Column("started_at").desc)
+                .limit(limit)
+                .fetchAll(db)
+        }
+    }
+
+    func countExecutions(triggerSource: String) throws -> Int {
+        try dbQueue.read { db in
+            try ExecutionModel
+                .filter(Column("trigger_source") == triggerSource)
+                .fetchCount(db)
+        }
+    }
+
     func fetchExecution(id: UUID) throws -> ExecutionModel? {
         try dbQueue.read { db in
             try ExecutionModel.fetchOne(db, key: id)

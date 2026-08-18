@@ -10,8 +10,24 @@ class TaskSchedulerViewModel {
     var settings: AppSettings = AppSettings()
     var selectedTask: TaskModel?
     var isLoading = false
-    var mcpConnected = true
-    var mcpConnectedClients = 2
+    /// MCP Server 自检状态：真实探测本机二进制的 stdio server（替代 mock 数据）
+    var mcpHealth: MCPHealthState = .idle
+    var mcpExecutionCount = 0
+    var mcpRecentExecutions: [ExecutionModel] = []
+
+    enum MCPHealthState: Equatable {
+        case idle
+        case checking
+        case ok(protocolVersion: String)
+        case failed(String)
+    }
+
+    /// 供侧边栏状态点使用
+    var mcpConnected: Bool {
+        if case .ok = mcpHealth { return true }
+        return false
+    }
+
     /// 最近一次数据库错误（保存失败时记录，供 UI 展示）
     var errorMessage: String?
 
@@ -27,6 +43,7 @@ class TaskSchedulerViewModel {
     }
 
     init(database: DatabaseManager? = nil) {
+        let injected = database != nil
         if let database {
             self.database = database
         } else if let created = try? DatabaseManager() {
@@ -41,6 +58,10 @@ class TaskSchedulerViewModel {
                 exceptOwnerPID: ProcessInfo.processInfo.processIdentifier)
         }
         reloadData()
+        // 真实运行（非测试注入）时启动一次 MCP server 自检
+        if !injected {
+            runMCPHealthCheck()
+        }
     }
 
     // MARK: - Computed
@@ -66,7 +87,7 @@ class TaskSchedulerViewModel {
 
     // MARK: - Data Loading
 
-    /// 从数据库重新加载任务与执行记录（启动时调用）
+    /// 从数据库重新加载任务与执行记录（启动时/切回窗口时调用）
     func reloadData() {
         guard let database else { return }
         do {
@@ -75,6 +96,92 @@ class TaskSchedulerViewModel {
         } catch {
             errorMessage = "加载数据失败：\(error.localizedDescription)"
         }
+        reloadMCPStats()
+    }
+
+    // MARK: - MCP 状态（T14）
+
+    /// MCP 相关统计：触发总次数与最近执行（来自数据库）
+    func reloadMCPStats() {
+        guard let database else { return }
+        mcpExecutionCount = (try? database.countExecutions(triggerSource: "mcp")) ?? 0
+        mcpRecentExecutions = (try? database.fetchExecutions(triggerSource: "mcp", limit: 5)) ?? []
+    }
+
+    /// 自检：spawn 本应用二进制的 mcp 模式，完成一次 initialize 握手
+    func runMCPHealthCheck() {
+        guard mcpHealth != .checking else { return }
+        mcpHealth = .checking
+        let binaryPath = Bundle.main.executableURL?.path ?? ""
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let result = Self.probeMCPServer(binaryPath: binaryPath)
+            DispatchQueue.main.async {
+                self?.mcpHealth = result
+            }
+        }
+    }
+
+    private static func probeMCPServer(binaryPath: String) -> MCPHealthState {
+        guard !binaryPath.isEmpty else { return .failed("无法定位应用二进制") }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: binaryPath)
+        process.arguments = ["mcp"]
+        let stdinPipe = Pipe()
+        let stdoutPipe = Pipe()
+        process.standardInput = stdinPipe
+        process.standardOutput = stdoutPipe
+        process.standardError = Pipe()
+
+        do {
+            try process.run()
+        } catch {
+            return .failed("无法启动 server 进程：\(error.localizedDescription)")
+        }
+
+        let request = #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"health-check","version":"1.0"}}}"#
+            + "\n"
+        stdinPipe.fileHandleForWriting.write(Data(request.utf8))
+
+        final class ProbeBox {
+            let lock = NSLock()
+            var line: String?
+        }
+        let box = ProbeBox()
+        stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
+            let chunk = handle.availableData
+            guard !chunk.isEmpty else { return }
+            box.lock.lock()
+            if box.line == nil, let index = chunk.firstIndex(of: UInt8(ascii: "\n")) {
+                box.line = String(decoding: chunk[chunk.startIndex..<index], as: UTF8.self)
+            }
+            box.lock.unlock()
+        }
+
+        // 最多等 5 秒
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline {
+            box.lock.lock()
+            let line = box.line
+            box.lock.unlock()
+            if line != nil { break }
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        process.terminate()
+
+        box.lock.lock()
+        let line = box.line
+        box.lock.unlock()
+        stdoutPipe.fileHandleForReading.readabilityHandler = nil
+
+        guard let line,
+              let data = line.data(using: .utf8),
+              let message = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let result = message["result"] as? [String: Any],
+              let serverInfo = result["serverInfo"] as? [String: Any],
+              serverInfo["name"] as? String == "TaskScheduler" else {
+            return .failed("server 未返回有效的 initialize 应答")
+        }
+        return .ok(protocolVersion: result["protocolVersion"] as? String ?? "unknown")
     }
 
     // MARK: - 定时调度（T9）
