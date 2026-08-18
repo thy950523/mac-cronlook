@@ -295,8 +295,8 @@ struct TaskFormView: View {
         task.cronExpression = trigger == .cron ? cronExpression : nil
         task.enabled = enabled
         task.timeoutSeconds = Int(timeoutSeconds) ?? 300
-        task.retryCount = Int(retryCount) ?? 0
-        task.retryInterval = Int(retryInterval) ?? 60
+        task.retryCount = min(max(Int(retryCount) ?? 0, 0), 3)
+        task.retryInterval = max(Int(retryInterval) ?? 60, 1)
 
         if isEdit {
             viewModel.updateTask(task)

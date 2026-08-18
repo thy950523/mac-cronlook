@@ -265,6 +265,17 @@ struct ExecutionRow: View {
                     .foregroundColor(theme.textPrimary)
                     .lineLimit(1)
 
+                if execution.attempt > 1 {
+                    Text("重试 \(execution.attempt - 1)")
+                        .font(DesignToken.Typography.uiFont(size: 10, weight: .medium))
+                        .foregroundColor(DesignToken.Colors.statusWarning)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(
+                            Capsule().fill(DesignToken.Colors.statusWarning.opacity(0.12))
+                        )
+                }
+
                 Spacer()
 
                 if let started = execution.startedAt {

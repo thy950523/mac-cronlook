@@ -106,6 +106,12 @@ final class DatabaseManager {
                 t.add(column: "owner_pid", .integer)
             }
         }
+        // v3: 重试次数标记（1=首发，>1=自动重试）
+        migrator.registerMigration("v3_execution_attempt") { db in
+            try db.alter(table: "executions") { t in
+                t.add(column: "attempt", .integer).notNull().defaults(to: 1)
+            }
+        }
         return migrator
     }
 

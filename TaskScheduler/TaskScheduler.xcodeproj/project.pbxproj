@@ -34,6 +34,7 @@
 		D19892767EE21B14CB73112B /* CronScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9150699E0831755CDC26D3 /* CronScheduler.swift */; };
 		D43EE8FDAA79AB54356A7CC3 /* CronExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536B2E5E7FE5A9F397C3C727 /* CronExpression.swift */; };
 		D784182E46DBD717DCD21288 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE394A9B0D28B9A3804100E /* TaskDetailView.swift */; };
+		D7C8BEC3F0A31E3F60BF6E15 /* ExecutionRunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CF772380229CB99BBE8653 /* ExecutionRunnerTests.swift */; };
 		E4B0C9E8F42572D2A33DCFA5 /* TaskFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5434D06D3071E9676955E0 /* TaskFormView.swift */; };
 		ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */; };
 		FA7620E9E572DBA0FA131572 /* MCPServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BE8C2182575030C6E48C7A /* MCPServerTests.swift */; };
@@ -67,6 +68,7 @@
 		5FF71F4693032867C67396D0 /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
 		63E6940E1726598B0AFE108B /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		6402F2B21797C9ABD07F6173 /* TaskSchedulerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskSchedulerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		65CF772380229CB99BBE8653 /* ExecutionRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionRunnerTests.swift; sourceTree = "<group>"; };
 		69CB8B6AEFE8FD9F97B20B28 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExecutorTests.swift; sourceTree = "<group>"; };
 		7BD311883E0A2A66A62619AC /* ScriptExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptExecutor.swift; sourceTree = "<group>"; };
@@ -188,6 +190,7 @@
 			children = (
 				DCB81ED94FED5FF3D9344DD5 /* CronExpressionTests.swift */,
 				8913C7F6E5369CAD4441EC39 /* DatabaseManagerTests.swift */,
+				65CF772380229CB99BBE8653 /* ExecutionRunnerTests.swift */,
 				261FAC877073938032418171 /* HTTPExecutorTests.swift */,
 				24BE8C2182575030C6E48C7A /* MCPServerTests.swift */,
 				6C4A0512DEDD89249CC84FAA /* ScriptExecutorTests.swift */,
@@ -364,6 +367,7 @@
 			files = (
 				5DB39C839D008F593F812D21 /* CronExpressionTests.swift in Sources */,
 				1A82CEC2AAEFB5A22CA68C22 /* DatabaseManagerTests.swift in Sources */,
+				D7C8BEC3F0A31E3F60BF6E15 /* ExecutionRunnerTests.swift in Sources */,
 				29037FA57BC8379E71693DDF /* HTTPExecutorTests.swift in Sources */,
 				FA7620E9E572DBA0FA131572 /* MCPServerTests.swift in Sources */,
 				463147D90E860A13BF6DC963 /* ScriptExecutorTests.swift in Sources */,

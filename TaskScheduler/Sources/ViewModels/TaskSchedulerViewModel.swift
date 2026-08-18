@@ -33,7 +33,8 @@ class TaskSchedulerViewModel {
 
     var selectedSidebarItem: SidebarItem = .tasks
 
-    private let database: DatabaseManager?
+    private var database: DatabaseManager?
+    private var executionObserver: NSObjectProtocol?
 
     enum SidebarItem: String, CaseIterable {
         case tasks = "任务"
@@ -62,6 +63,24 @@ class TaskSchedulerViewModel {
         if !injected {
             runMCPHealthCheck()
         }
+        // 执行记录落库时实时同步（覆盖自动重试产生的新记录）
+        executionObserver = NotificationCenter.default.addObserver(
+            forName: ExecutionRunner.executionRecordChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.reloadExecutionsFromDatabase()
+        }
+    }
+
+    deinit {
+        if let executionObserver {
+            NotificationCenter.default.removeObserver(executionObserver)
+        }
+    }
+
+    /// 只刷新执行记录列表（执行/重试落库后的轻量同步）
+    func reloadExecutionsFromDatabase() {
+        guard let database else { return }
+        executions = (try? database.fetchExecutions(limit: 200)) ?? executions
     }
 
     // MARK: - Computed
@@ -294,10 +313,11 @@ class TaskSchedulerViewModel {
             }
             return
         }
-        let execution = ExecutionRunner.start(task, database: database, triggerSource: triggerSource) { [weak self] finished in
+        // 执行记录的数组同步统一走 executionRecordChanged 通知重载
+        //（start 在主线程发通知时同步重载，后台完成时异步重载），这里不再手动插入
+        ExecutionRunner.start(task, database: database, triggerSource: triggerSource) { [weak self] finished in
             self?.syncFinishedExecution(finished)
         }
-        executions.insert(execution, at: 0)
     }
 
     /// 引擎完成后把最终记录同步进内存数组（GUI 实时刷新）
