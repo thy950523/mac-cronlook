@@ -18,7 +18,7 @@ extension ExecutionModel: FetchableRecord, PersistableRecord {
 final class DatabaseManager {
     private let dbQueue: DatabaseQueue
 
-    /// 数据库默认位置：~/Library/Application Support/TaskScheduler/taskscheduler.sqlite
+    /// 数据库默认位置：~/Library/Application Support/CronRelay/cronrelay.sqlite
     static func defaultDatabaseURL() throws -> URL {
         let appSupport = try FileManager.default.url(
             for: .applicationSupportDirectory,
@@ -26,9 +26,31 @@ final class DatabaseManager {
             appropriateFor: nil,
             create: true
         )
-        let directory = appSupport.appendingPathComponent("TaskScheduler", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.appendingPathComponent("taskscheduler.sqlite")
+        let directory = appSupport.appendingPathComponent("CronRelay", isDirectory: true)
+        let fm = FileManager.default
+
+        // 一次性迁移：从旧版 TaskScheduler 目录/文件名搬到 CronRelay
+        // 1) 旧目录整体搬成新目录
+        if !fm.fileExists(atPath: directory.path) {
+            let legacyDir = appSupport.appendingPathComponent("TaskScheduler", isDirectory: true)
+            if fm.fileExists(atPath: legacyDir.path) {
+                try? fm.moveItem(at: legacyDir, to: directory)
+            }
+        }
+        // 2) 目录里若还是旧文件名 taskscheduler.sqlite，改名为 cronrelay.sqlite（连同 -wal/-shm）
+        let legacyDB = directory.appendingPathComponent("taskscheduler.sqlite")
+        let targetDB = directory.appendingPathComponent("cronrelay.sqlite")
+        if fm.fileExists(atPath: legacyDB.path) && !fm.fileExists(atPath: targetDB.path) {
+            for suffix in ["", "-wal", "-shm"] {
+                let old = directory.appendingPathComponent("taskscheduler.sqlite\(suffix)")
+                guard fm.fileExists(atPath: old.path) else { continue }
+                let new = directory.appendingPathComponent("cronrelay.sqlite\(suffix)")
+                try? fm.moveItem(at: old, to: new)
+            }
+        }
+
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        return targetDB
     }
 
     convenience init(url: URL) throws {

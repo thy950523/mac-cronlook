@@ -9,14 +9,14 @@ struct MCPStatusView: View {
     @Environment(\.themeColors) var theme
 
     private var binaryPath: String {
-        Bundle.main.executableURL?.path ?? "/path/to/TaskScheduler.app/Contents/MacOS/TaskScheduler"
+        Bundle.main.executableURL?.path ?? "/path/to/CronRelay.app/Contents/MacOS/CronRelay"
     }
 
     private var configJSON: String {
         """
         {
           "mcpServers": {
-            "task-scheduler": {
+            "cron-relay": {
               "command": "\(binaryPath)",
               "args": ["mcp"]
             }
@@ -26,7 +26,7 @@ struct MCPStatusView: View {
     }
 
     private var claudeAddCommand: String {
-        "claude mcp add task-scheduler -- \(binaryPath) mcp"
+        "claude mcp add cron-relay -- \(binaryPath) mcp"
     }
 
     var body: some View {

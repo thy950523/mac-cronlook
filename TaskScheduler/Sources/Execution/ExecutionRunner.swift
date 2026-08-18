@@ -4,7 +4,7 @@ import Foundation
 /// GUI（ViewModel）与 MCP Server 共用，保证两条入口的执行语义一致。
 enum ExecutionRunner {
     /// 每次执行记录落库后广播（同进程内 GUI 同步用；跨进程各管各的）
-    static let executionRecordChanged = Notification.Name("TaskScheduler.executionRecordChanged")
+    static let executionRecordChanged = Notification.Name("CronRelay.executionRecordChanged")
 
     /// 启动一次异步执行：立即保存并返回 running 记录；
     /// 引擎在后台线程完成后更新数据库，并把最终记录回调到主线程。

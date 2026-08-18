@@ -197,7 +197,7 @@ class TaskSchedulerViewModel {
               let message = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let result = message["result"] as? [String: Any],
               let serverInfo = result["serverInfo"] as? [String: Any],
-              serverInfo["name"] as? String == "TaskScheduler" else {
+              serverInfo["name"] as? String == "CronRelay" else {
             return .failed("server 未返回有效的 initialize 应答")
         }
         return .ok(protocolVersion: result["protocolVersion"] as? String ?? "unknown")

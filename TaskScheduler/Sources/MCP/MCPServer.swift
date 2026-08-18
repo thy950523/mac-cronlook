@@ -45,7 +45,7 @@ final class MCPServer {
             return Self.encode(id: id, result: [
                 "protocolVersion": version,
                 "capabilities": ["tools": ["listChanged": false]],
-                "serverInfo": ["name": "TaskScheduler", "version": "1.0.0"],
+                "serverInfo": ["name": "CronRelay", "version": "1.0.0"],
             ])
 
         case "notifications/initialized", "notifications/cancelled", "notifications/progress":
