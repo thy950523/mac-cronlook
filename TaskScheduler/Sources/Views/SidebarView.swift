@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct SidebarView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
@@ -10,20 +11,19 @@ struct SidebarView: View {
             // Logo area
             HStack(spacing: DesignToken.Spacing.space3) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                        .fill(.ultraThinMaterial)
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .scaledToFill()
                         .frame(width: 36, height: 36)
-
-                    Image(systemName: "clock.badge.checkmark")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(DesignToken.Colors.brandGradient)
+                        .clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: DesignToken.Radius.sm))
                 }
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
                         .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
                 )
 
-                Text("TaskScheduler")
+                Text("CronRelay")
                     .font(DesignToken.Typography.uiFont(size: 15, weight: .bold))
                     .foregroundColor(theme.textPrimary)
             }

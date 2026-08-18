@@ -39,6 +39,7 @@
 		ECEA527951085BC485520CFA /* MCPStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E39FF618D327B5F4FD989A3 /* MCPStatusView.swift */; };
 		FA7620E9E572DBA0FA131572 /* MCPServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BE8C2182575030C6E48C7A /* MCPServerTests.swift */; };
 		FB0EB837267AD793F53F3354 /* OutputCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A82DF5111E158BE08E6F8C2 /* OutputCodec.swift */; };
+		AA0000020000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000010000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,6 +85,7 @@
 		F423D8B59AC1DF525FA0B3D8 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		F6F3C503341ADF78B02EB3FF /* ExecutionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExecutionListView.swift; sourceTree = "<group>"; };
 		FFADD711DC1E2333AEDEBF9F /* MCPService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPService.swift; sourceTree = "<group>"; };
+		AA0000010000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +106,17 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000040000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000020000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXGroup section */
 		266997F5871CCEF80B81460C /* Models */ = {
@@ -181,6 +194,7 @@
 			children = (
 				F2FCD61652B295DAF71DD701 /* Sources */,
 				B3B2E779E5ED7D9247529AA5 /* Tests */,
+				AA0000030000000000000001 /* Resources */,
 				73B9445721466CE58452F992 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -248,6 +262,14 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		AA0000030000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000010000000000000001 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -257,6 +279,7 @@
 			buildPhases = (
 				0E344309D2D45537573D303B /* Sources */,
 				84598A3339C7D3867A6B1467 /* Frameworks */,
+				AA0000040000000000000001 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -396,7 +419,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.macos;
 				PRODUCT_MODULE_NAME = TaskScheduler;
-				PRODUCT_NAME = TaskScheduler;
+				PRODUCT_NAME = CronRelay;
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -559,7 +582,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.taskscheduler.macos;
 				PRODUCT_MODULE_NAME = TaskScheduler;
-				PRODUCT_NAME = TaskScheduler;
+				PRODUCT_NAME = CronRelay;
 				SDKROOT = macosx;
 			};
 			name = Release;
