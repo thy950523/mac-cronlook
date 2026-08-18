@@ -31,10 +31,9 @@ struct TaskDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
-                // Header
-                HStack {
+        VStack(spacing: 0) {
+            // 置顶头部：返回/编辑/删除按钮不随内容滚动，始终可见
+            HStack {
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space1) {                        HStack {
                             Button {
                                 viewModel.selectedTask = nil
@@ -88,6 +87,12 @@ struct TaskDetailView: View {
                 .padding(.horizontal, DesignToken.Spacing.space5)
                 .padding(.vertical, DesignToken.Spacing.space3)
                 .liquidGlassCard(cornerRadius: DesignToken.Radius.xl)
+                .padding(.horizontal, DesignToken.Spacing.space6)
+                .padding(.top, DesignToken.Spacing.space4)
+                .padding(.bottom, DesignToken.Spacing.space2)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
 
                 // Stats
                 let runningCount = taskExecutions.filter { $0.status == .running }.count
@@ -196,9 +201,10 @@ struct TaskDetailView: View {
                 }
             }
             .padding(DesignToken.Spacing.space6)
-        }
-        .background(theme.background)
-        .sheet(isPresented: $showEdit) {
+                }
+            }
+            .background(theme.background)
+            .sheet(isPresented: $showEdit) {
             TaskFormView(viewModel: viewModel, mode: .edit(task))
         }
         .alert("确认删除", isPresented: $showDeleteAlert) {

@@ -53,9 +53,8 @@ struct SidebarView: View {
                     ) {
                         withAnimation(DesignToken.Motion.selection) {
                             viewModel.selectedSidebarItem = item
-                            if item == .tasks && viewModel.selectedTask != nil {
-                                viewModel.selectedTask = nil
-                            }
+                            // 从详情页切走时同步关闭详情，否则详情会一直盖住目标页面
+                            viewModel.selectedTask = nil
                         }
                     }
                 }
