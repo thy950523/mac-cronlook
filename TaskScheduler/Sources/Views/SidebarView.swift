@@ -1,50 +1,35 @@
 import SwiftUI
 import AppKit
 
+// MARK: - Sidebar（方案 A · 强手绘风）
+//
+// 整幅品牌浅蓝打底，右缘一条 2px 墨色实线与主视窗分割；
+// 选中项是一块"贴上去的纸片"（纸面 + 墨框 + 2px 硬阴影）。
+
 struct SidebarView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         VStack(spacing: 0) {
-            // Logo area
+            // Logo area（顶部让出交通灯按钮的高度）
             HStack(spacing: DesignToken.Spacing.space3) {
-                ZStack {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 36, height: 36)
-                        .clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: DesignToken.Radius.sm))
-                }
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-                )
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 38, height: 38)
+                    .clipShape(RoundedRectangle(cornerRadius: DesignToken.Radius.sm))
 
                 Text("CronRelay")
-                    .font(DesignToken.Typography.uiFont(size: 15, weight: .bold))
-                    .foregroundColor(theme.textPrimary)
+                    .font(DesignToken.Typography.uiFont(size: 16, weight: .bold))
+                    .foregroundColor(DesignToken.Colors.ink)
             }
-            .padding(DesignToken.Spacing.space4)
+            .padding(.horizontal, DesignToken.Spacing.space4)
+            .padding(.top, 40)
+            .padding(.bottom, DesignToken.Spacing.space5)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LinearGradient(
-                    stops: [
-                        .init(color: theme.accent.opacity(0.15), location: 0),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
-
-            Divider()
-                .background(theme.borderSubtle)
 
             // Navigation items
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DesignToken.Spacing.space2) {
                 ForEach(TaskSchedulerViewModel.SidebarItem.allCases, id: \.self) { item in
                     SidebarItemView(
                         item: item,
@@ -59,74 +44,46 @@ struct SidebarView: View {
                     }
                 }
             }
-            .padding(.horizontal, DesignToken.Spacing.space2)
-            .padding(.top, DesignToken.Spacing.space3)
+            .padding(.horizontal, DesignToken.Spacing.space3)
 
             Spacer()
 
             // MCP Status indicator
-            VStack(spacing: 0) {
-                Divider()
-                    .background(theme.borderSubtle)
-
-                HStack(spacing: DesignToken.Spacing.space2) {
-                    PulsingStatusDot(
-                        color: viewModel.mcpConnected
-                            ? DesignToken.Colors.statusSuccess
-                            : DesignToken.Colors.statusFailed
-                    )
-
-                    Text("MCP")
-                        .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textSecondary)
-
-                    Spacer()
-
-                    Text(viewModel.mcpConnected ? "在线" : "离线")
-                        .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
-                        .foregroundColor(viewModel.mcpConnected ? DesignToken.Colors.statusSuccess : DesignToken.Colors.statusFailed)
-                }
-                .padding(.horizontal, DesignToken.Spacing.space3)
-                .padding(.vertical, DesignToken.Spacing.space3)
-                .background(
-                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                        .fill(.ultraThinMaterial)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                                .stroke(theme.borderSubtle, lineWidth: 0.5)
-                        )
+            HStack(spacing: DesignToken.Spacing.space2) {
+                PulsingStatusDot(
+                    color: viewModel.mcpConnected
+                        ? DesignToken.Colors.green
+                        : DesignToken.Colors.rust
                 )
+
+                Text("MCP")
+                    .font(DesignToken.Typography.uiFont(size: 12, weight: .medium))
+                    .foregroundColor(DesignToken.Colors.ink)
+
+                Spacer()
+
+                Text(viewModel.mcpConnected ? "在线" : "离线")
+                    .font(DesignToken.Typography.uiFont(size: 11, weight: .bold))
+                    .foregroundColor(DesignToken.Colors.ink)
             }
+            .padding(.horizontal, DesignToken.Spacing.space3)
+            .padding(.vertical, DesignToken.Spacing.space2)
+            .background(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .fill(DesignToken.Colors.paper)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin)
+            )
             .padding(DesignToken.Spacing.space3)
         }
-        .background(theme.background)
-    }
-}
-
-/// Status dot with a subtle breathing halo — signals liveness at a glance.
-struct PulsingStatusDot: View {
-    let color: Color
-    @State private var pulsing = false
-    @Environment(\.accessibilityReduceMotion) var reduceMotion
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .stroke(color.opacity(pulsing ? 0 : 0.55), lineWidth: 2)
-                .scaleEffect(pulsing ? 2.1 : 1)
-                .opacity(pulsing ? 0 : 1)
-
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
-                .shadow(color: color.opacity(0.6), radius: 4)
-        }
-        .frame(width: 8, height: 8)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
-                pulsing = true
-            }
+        .background(DesignToken.Colors.blue)
+        .overlay(alignment: .trailing) {
+            // 与主视窗的 2px 墨色分割线
+            Rectangle()
+                .fill(DesignToken.Colors.line)
+                .frame(width: DesignToken.Line.border)
         }
     }
 }
@@ -137,65 +94,57 @@ struct SidebarItemView: View {
     let badge: Int?
     let action: () -> Void
     @State private var isHovered = false
-    @Environment(\.themeColors) var theme
-
-    var icon: String {
-        switch item {
-        case .tasks: return "gearshape.2"
-        case .executions: return "clock"
-        case .settings: return "gearshape"
-        case .mcpStatus: return "server.rack"
-        }
-    }
-
-    private var backgroundColor: Color {
-        if isSelected {
-            return theme.accent.opacity(0.12)
-        }
-        return isHovered ? theme.surfaceSecondary.opacity(0.7) : .clear
-    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: DesignToken.Spacing.space3) {
-                Image(systemName: icon)
-                    .font(.system(size: 14))
-                    .foregroundColor(isSelected ? theme.accent : theme.textSecondary)
-                    .frame(width: 20)
+                SketchIcon(item.sketchIcon, size: 20)
+                    .frame(width: 24)
 
                 Text(item.rawValue)
-                    .font(DesignToken.Typography.uiFont(size: 13, weight: isSelected ? .medium : .regular))
-                    .foregroundColor(isSelected ? theme.accent : theme.textPrimary)
+                    .font(DesignToken.Typography.uiFont(size: 13, weight: isSelected ? .bold : .medium))
+                    .foregroundColor(DesignToken.Colors.ink)
 
                 if let badge = badge {
                     Spacer()
                     Text("\(badge)")
-                        .font(DesignToken.Typography.uiFont(size: 11, weight: .medium))
-                        .foregroundColor(theme.textSecondary)
+                        .font(DesignToken.Typography.uiFont(size: 11, weight: .bold))
+                        .foregroundColor(DesignToken.Colors.ink)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(theme.surfaceSecondary)
-                        .clipShape(Capsule())
+                        .background(
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(DesignToken.Colors.paperBright)
+                        )
                         .overlay(
-                            Capsule()
-                                .stroke(theme.borderSubtle, lineWidth: 0.5)
+                            RoundedRectangle(cornerRadius: 5)
+                                .stroke(DesignToken.Colors.line, lineWidth: 1.2)
                         )
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, DesignToken.Spacing.space3)
             .padding(.vertical, DesignToken.Spacing.space2)
             .background(
                 RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                    .fill(backgroundColor)
+                    .fill(fillColor)
+                    .shadow(
+                        color: DesignToken.Colors.inkShadow,
+                        radius: 0,
+                        x: isSelected ? DesignToken.HardShadow.press : 0,
+                        y: isSelected ? DesignToken.HardShadow.press : 0
+                    )
             )
             .overlay(
                 RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                    .stroke(isSelected ? theme.accent.opacity(0.25) : .clear, lineWidth: 1)
+                    .stroke(
+                        isSelected ? DesignToken.Colors.ink : Color.clear,
+                        lineWidth: DesignToken.Line.border
+                    )
             )
         }
-        .buttonStyle(PressableButtonStyle(pressedScale: 0.97))
+        .buttonStyle(InkFlatButtonStyle())
         .onHover { hovering in
             withAnimation(DesignToken.Motion.hover) {
                 isHovered = hovering
@@ -203,5 +152,12 @@ struct SidebarItemView: View {
         }
         .accessibilityLabel(item.rawValue)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// 选中 = 贴纸片；悬停 = 更浅的蓝；静止 = 融入侧边栏底色
+    private var fillColor: Color {
+        if isSelected { return DesignToken.Colors.paperBright }
+        if isHovered { return DesignToken.Colors.blueHover }
+        return Color.clear
     }
 }

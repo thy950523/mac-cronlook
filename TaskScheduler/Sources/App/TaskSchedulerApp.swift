@@ -32,14 +32,13 @@ enum TaskSchedulerEntry {
 }
 
 struct TaskSchedulerApp: App {
-    @State private var themeManager = ThemeManager()
     @State private var viewModel = TaskSchedulerViewModel()
 
     var body: some Scene {
         WindowGroup {
-            MainContentView(viewModel: viewModel, themeManager: themeManager)
-                .environment(\.themeColors, themeManager.isDarkMode ? .dark : .light)
-                .preferredColorScheme(themeManager.colorScheme)
+            MainContentView(viewModel: viewModel)
+                // 墨线纸面体系只有浅色一种形态，钉死系统外观避免原生控件发暗
+                .preferredColorScheme(.light)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
@@ -48,23 +47,18 @@ struct TaskSchedulerApp: App {
 
 struct MainContentView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack(spacing: 0) {
-            // Sidebar
-            SidebarView(viewModel: viewModel, themeManager: themeManager)
-                .frame(width: 200)
-
-            Divider()
-                .background(theme.borderSubtle)
+            // Sidebar（自带右侧 2px 墨色分割线）
+            SidebarView(viewModel: viewModel)
+                .frame(width: 210)
 
             // Detail content
-            DetailContentView(viewModel: viewModel, themeManager: themeManager)
+            DetailContentView(viewModel: viewModel)
         }
         .frame(minWidth: 900, minHeight: 600)
-        .background(theme.background)
+        .background(DesignToken.Colors.paper)
         .onAppear {
             viewModel.startScheduler()
         }
@@ -75,7 +69,7 @@ struct MainContentView: View {
         .overlay(alignment: .top) {
             if let message = viewModel.errorMessage {
                 ErrorToast(message: message)
-                    .padding(.top, DesignToken.Spacing.space4)
+                    .padding(.top, DesignToken.Spacing.space5)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
@@ -92,23 +86,28 @@ struct MainContentView: View {
     }
 }
 
-/// 顶部轻提示：展示 ViewModel 的 errorMessage，自动消失
+/// 顶部轻提示：铁锈红纸片 + 墨框 + 硬阴影，展示 ViewModel 的 errorMessage，自动消失
 struct ErrorToast: View {
     let message: String
-    @Environment(\.themeColors) var theme
 
     var body: some View {
-        HStack(spacing: DesignToken.Spacing.space2) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 14))
-                .foregroundColor(DesignToken.Colors.statusWarning)
+        HStack(spacing: DesignToken.Spacing.space3) {
+            SketchIcon(.warning, size: 20)
             Text(message)
-                .font(DesignToken.Typography.uiFont(size: 13))
-                .foregroundColor(theme.textPrimary)
+                .font(DesignToken.Typography.uiFont(size: 13, weight: .medium))
+                .foregroundColor(DesignToken.Colors.ink)
                 .lineLimit(2)
         }
         .padding(.horizontal, DesignToken.Spacing.space4)
         .padding(.vertical, DesignToken.Spacing.space3)
-        .liquidGlassCard(cornerRadius: DesignToken.Radius.lg)
+        .background(
+            RoundedRectangle(cornerRadius: DesignToken.Radius.md)
+                .fill(DesignToken.Colors.rust)
+                .shadow(color: DesignToken.Colors.inkShadow, radius: 0, x: DesignToken.HardShadow.float, y: DesignToken.HardShadow.float)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignToken.Radius.md)
+                .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.border)
+        )
     }
 }

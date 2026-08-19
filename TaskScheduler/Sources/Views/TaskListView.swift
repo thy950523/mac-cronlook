@@ -4,13 +4,11 @@ import SwiftUI
 
 struct TaskListView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
     @State private var searchText = ""
     @State private var showNewTask = false
     @State private var taskToDelete: TaskModel?
     @State private var showDeleteAlert = false
     @State private var selectedTaskForEdit: TaskModel?
-    @Environment(\.themeColors) var theme
 
     var filteredTasks: [TaskModel] {
         if searchText.isEmpty {
@@ -25,16 +23,13 @@ struct TaskListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            PageHeader("任务", themeManager: themeManager) {
-                PrimaryButton("新建任务", icon: "plus") {
+            PageHeader("任务", icon: .tasks) {
+                PrimaryButton("新建任务", icon: .plus) {
                     showNewTask = true
                 }
             }
-            .padding(.horizontal, DesignToken.Spacing.space5)
-            .padding(.top, DesignToken.Spacing.space4)
-            .padding(.bottom, DesignToken.Spacing.space4)
 
-            // Search and filters
+            // Search
             HStack(spacing: DesignToken.Spacing.space3) {
                 SearchField(text: $searchText, placeholder: "搜索任务...")
                     .frame(maxWidth: 300)
@@ -42,13 +37,13 @@ struct TaskListView: View {
                 Spacer()
             }
             .padding(.horizontal, DesignToken.Spacing.space6)
-            .padding(.bottom, DesignToken.Spacing.space4)
+            .padding(.vertical, DesignToken.Spacing.space4)
 
             // Task list
             if filteredTasks.isEmpty {
                 Spacer()
                 EmptyStateView(
-                    icon: "gearshape",
+                    icon: .tasks,
                     title: "还没有任务",
                     description: "创建第一个任务，开始自动化工作流程",
                     actionTitle: "新建任务"
@@ -58,7 +53,7 @@ struct TaskListView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVStack(spacing: DesignToken.Spacing.space3) {
+                    LazyVStack(spacing: DesignToken.Spacing.space4) {
                         ForEach(filteredTasks) { task in
                             TaskCard(
                                 task: task,
@@ -77,7 +72,7 @@ struct TaskListView: View {
                 }
             }
         }
-        .background(theme.background)
+        .background(DesignToken.Colors.paper)
         .sheet(isPresented: $showNewTask) {
             TaskFormView(viewModel: viewModel, mode: .create)
         }

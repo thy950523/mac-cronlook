@@ -5,8 +5,6 @@ import AppKit
 
 struct MCPStatusView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
-    @Environment(\.themeColors) var theme
 
     private var binaryPath: String {
         Bundle.main.executableURL?.path ?? "/path/to/CronRelay.app/Contents/MacOS/CronRelay"
@@ -32,10 +30,7 @@ struct MCPStatusView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            PageHeader("MCP 接口", themeManager: themeManager)
-                .padding(.horizontal, DesignToken.Spacing.space5)
-                .padding(.top, DesignToken.Spacing.space4)
-                .padding(.bottom, DesignToken.Spacing.space4)
+            PageHeader("MCP 接口", icon: .server)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
@@ -45,10 +40,10 @@ struct MCPStatusView: View {
                     toolsCard
                 }
                 .padding(.horizontal, DesignToken.Spacing.space6)
-                .padding(.bottom, DesignToken.Spacing.space6)
+                .padding(.vertical, DesignToken.Spacing.space6)
             }
         }
-        .background(theme.background)
+        .background(DesignToken.Colors.paper)
         .onAppear {
             viewModel.reloadMCPStats()
             viewModel.runMCPHealthCheck()
@@ -59,7 +54,7 @@ struct MCPStatusView: View {
 
     private var serverStatusCard: some View {
         VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-            SectionHeader("服务状态", icon: "stethoscope")
+            SectionHeader("服务状态", icon: .pulse)
 
             VStack(spacing: 0) {
                 HStack(spacing: DesignToken.Spacing.space3) {
@@ -67,31 +62,34 @@ struct MCPStatusView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(healthTitle)
-                            .font(DesignToken.Typography.uiFont(size: 14, weight: .semibold))
-                            .foregroundColor(theme.textPrimary)
+                            .font(DesignToken.Typography.uiFont(size: 14, weight: .bold))
+                            .foregroundColor(DesignToken.Colors.ink)
                         Text(healthDetail)
                             .font(DesignToken.Typography.uiFont(size: 12))
-                            .foregroundColor(theme.textTertiary)
+                            .foregroundColor(DesignToken.Colors.inkSoft)
                     }
 
                     Spacer()
 
-                    SecondaryButton("重新检测") {
+                    SecondaryButton("重新检测", icon: .refresh) {
                         viewModel.runMCPHealthCheck()
                     }
                 }
                 .padding(DesignToken.Spacing.space4)
 
-                Divider().background(theme.borderSubtle)
+                Rectangle()
+                    .fill(DesignToken.Colors.divider)
+                    .frame(height: 1)
+                    .padding(.horizontal, DesignToken.Spacing.space3)
 
                 HStack {
                     Text("二进制路径")
                         .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textSecondary)
+                        .foregroundColor(DesignToken.Colors.inkSoft)
                     Spacer()
                     Text(binaryPath)
                         .font(DesignToken.Typography.codeFont(size: 11))
-                        .foregroundColor(theme.textTertiary)
+                        .foregroundColor(DesignToken.Colors.inkFaint)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .help(binaryPath)
@@ -99,7 +97,7 @@ struct MCPStatusView: View {
                 .padding(.horizontal, DesignToken.Spacing.space4)
                 .padding(.vertical, DesignToken.Spacing.space3)
             }
-            .liquidGlassCard()
+            .inkCard(lift: DesignToken.HardShadow.float)
         }
     }
 
@@ -107,21 +105,26 @@ struct MCPStatusView: View {
     private var healthIndicator: some View {
         switch viewModel.mcpHealth {
         case .ok:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 24))
-                .foregroundColor(DesignToken.Colors.statusSuccess)
+            SketchIcon(.check, size: 30, weight: 2.4, color: DesignToken.Colors.green)
+                .padding(5)
+                .background(Circle().fill(DesignToken.Colors.paper))
+                .overlay(Circle().stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin))
         case .checking:
             ProgressView()
                 .controlSize(.small)
-                .frame(width: 24, height: 24)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(DesignToken.Colors.paper))
+                .overlay(Circle().stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin))
         case .failed:
-            Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 24))
-                .foregroundColor(DesignToken.Colors.statusFailed)
+            SketchIcon(.xmark, size: 30, weight: 2.0, color: DesignToken.Colors.rust)
+                .padding(5)
+                .background(Circle().fill(DesignToken.Colors.paper))
+                .overlay(Circle().stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin))
         case .idle:
-            Image(systemName: "questionmark.circle")
-                .font(.system(size: 24))
-                .foregroundColor(theme.textTertiary)
+            SketchIcon(.question, size: 30, weight: 2.0, color: DesignToken.Colors.inkFaint)
+                .padding(5)
+                .background(Circle().fill(DesignToken.Colors.paper))
+                .overlay(Circle().stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin))
         }
     }
 
@@ -147,21 +150,21 @@ struct MCPStatusView: View {
 
     private var integrationCard: some View {
         VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-            SectionHeader("Agent 接入配置", icon: "person.badge.plus")
+            SectionHeader("Agent 接入配置", icon: .plug)
 
             VStack(alignment: .leading, spacing: DesignToken.Spacing.space4) {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space2) {
                     Text("通用 JSON（Claude Desktop 等）")
                         .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textSecondary)
-                    CopyableCodeBlock(code: configJSON, language: "json")
+                        .foregroundColor(DesignToken.Colors.inkSoft)
+                    CodeBlock(code: configJSON, language: "json")
                 }
 
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space2) {
                     Text("Claude Code 一条命令")
                         .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textSecondary)
-                    CopyableCodeBlock(code: claudeAddCommand, language: nil)
+                        .foregroundColor(DesignToken.Colors.inkSoft)
+                    CodeBlock(code: claudeAddCommand, language: nil)
                 }
             }
         }
@@ -171,44 +174,50 @@ struct MCPStatusView: View {
 
     private var activityCard: some View {
         VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-            SectionHeader("MCP 活动", icon: "chart.bar")
+            SectionHeader("MCP 活动", icon: .chart)
 
             VStack(spacing: 0) {
                 HStack {
                     Text("通过 MCP 触发的执行")
                         .font(DesignToken.Typography.uiFont(size: 13))
-                        .foregroundColor(theme.textSecondary)
+                        .foregroundColor(DesignToken.Colors.inkSoft)
                     Spacer()
                     Text("共 \(viewModel.mcpExecutionCount) 次")
-                        .font(DesignToken.Typography.uiFont(size: 13, weight: .semibold))
-                        .foregroundColor(theme.textPrimary)
+                        .font(DesignToken.Typography.uiFont(size: 13, weight: .bold))
+                        .foregroundColor(DesignToken.Colors.ink)
                 }
                 .padding(.horizontal, DesignToken.Spacing.space4)
                 .padding(.vertical, DesignToken.Spacing.space3)
 
                 if viewModel.mcpRecentExecutions.isEmpty {
-                    Divider().background(theme.borderSubtle)
+                    Rectangle()
+                        .fill(DesignToken.Colors.divider)
+                        .frame(height: 1)
+                        .padding(.horizontal, DesignToken.Spacing.space3)
                     Text("还没有 agent 调用过——接入后在对话里让它 quick_run 试一下")
                         .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textTertiary)
+                        .foregroundColor(DesignToken.Colors.inkFaint)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(DesignToken.Spacing.space4)
                 } else {
                     ForEach(Array(viewModel.mcpRecentExecutions.enumerated()), id: \.element.id) { index, execution in
                         if index > 0 {
-                            Divider().background(theme.borderSubtle)
+                            Rectangle()
+                                .fill(DesignToken.Colors.divider)
+                                .frame(height: 1)
+                                .padding(.horizontal, DesignToken.Spacing.space3)
                         }
                         HStack(spacing: DesignToken.Spacing.space3) {
                             StatusBadge(execution.status, compact: true)
                             Text(execution.taskName)
                                 .font(DesignToken.Typography.uiFont(size: 13))
-                                .foregroundColor(theme.textPrimary)
+                                .foregroundColor(DesignToken.Colors.ink)
                                 .lineLimit(1)
                             Spacer()
                             if let started = execution.startedAt {
                                 Text(Self.timeFormatter.string(from: started))
                                     .font(DesignToken.Typography.codeFont(size: 11))
-                                    .foregroundColor(theme.textTertiary)
+                                    .foregroundColor(DesignToken.Colors.inkFaint)
                             }
                         }
                         .padding(.horizontal, DesignToken.Spacing.space4)
@@ -216,7 +225,7 @@ struct MCPStatusView: View {
                     }
                 }
             }
-            .liquidGlassCard()
+            .inkCard()
         }
     }
 
@@ -224,7 +233,7 @@ struct MCPStatusView: View {
 
     private var toolsCard: some View {
         VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-            SectionHeader("可用工具（\(MCPServer.toolCatalog.count) 个）", icon: "list.bullet.rectangle")
+            SectionHeader("可用工具（\(MCPServer.toolCatalog.count) 个）", icon: .list)
 
             VStack(spacing: 0) {
                 ForEach(Array(MCPServer.toolCatalog.enumerated()), id: \.element.name) { index, tool in
@@ -232,30 +241,33 @@ struct MCPStatusView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(tool.name)
                                 .font(DesignToken.Typography.codeFont(size: 13))
-                                .foregroundColor(DesignToken.Colors.statusRunning)
+                                .foregroundColor(DesignToken.Colors.ink)
                             Text(tool.description)
                                 .font(DesignToken.Typography.uiFont(size: 12))
-                                .foregroundColor(theme.textSecondary)
+                                .foregroundColor(DesignToken.Colors.inkSoft)
                         }
                         Spacer()
                         if !tool.required.isEmpty {
                             Text("必填: \(tool.required.joined(separator: ", "))")
                                 .font(DesignToken.Typography.uiFont(size: 11))
-                                .foregroundColor(theme.textTertiary)
+                                .foregroundColor(DesignToken.Colors.inkFaint)
                         }
                     }
                     .padding(DesignToken.Spacing.space3 + 2)
 
                     if index < MCPServer.toolCatalog.count - 1 {
-                        Divider().background(theme.borderSubtle)
+                        Rectangle()
+                            .fill(DesignToken.Colors.divider)
+                            .frame(height: 1)
+                            .padding(.horizontal, DesignToken.Spacing.space3)
                     }
                 }
             }
-            .liquidGlassCard()
+            .inkCard()
 
             Text("示例：让 agent 执行 quick_run({name: \"测试\", command: \"echo hi\"})，同步返回输出并记入历史")
                 .font(DesignToken.Typography.uiFont(size: 12))
-                .foregroundColor(theme.textTertiary)
+                .foregroundColor(DesignToken.Colors.inkFaint)
         }
     }
 
@@ -264,48 +276,4 @@ struct MCPStatusView: View {
         formatter.dateFormat = "MM-dd HH:mm"
         return formatter
     }()
-}
-
-// MARK: - 可复制的代码块
-
-struct CopyableCodeBlock: View {
-    let code: String
-    let language: String?
-    @State private var copied = false
-    @Environment(\.themeColors) var theme
-
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            CodeBlock(code: code, language: language)
-
-            Button {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(code, forType: .string)
-                withAnimation(DesignToken.Motion.hover) { copied = true }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    withAnimation(DesignToken.Motion.hover) { copied = false }
-                }
-            } label: {
-                HStack(spacing: 3) {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 11))
-                    Text(copied ? "已复制" : "复制")
-                        .font(DesignToken.Typography.uiFont(size: 11))
-                }
-                .foregroundColor(copied ? DesignToken.Colors.statusSuccess : theme.textSecondary)
-                .padding(.horizontal, DesignToken.Spacing.space2)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                        .fill(theme.surfacePrimary.opacity(0.9))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                        .stroke(theme.borderSubtle, lineWidth: 1)
-                )
-            }
-            .buttonStyle(PressableButtonStyle(pressedScale: 0.95))
-            .padding(DesignToken.Spacing.space2)
-        }
-    }
 }

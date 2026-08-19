@@ -4,11 +4,9 @@ import SwiftUI
 
 struct ExecutionListView: View {
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
     @State private var selectedTaskFilter: TaskModel?
     @State private var selectedStatusFilter: ExecutionStatus?
     @State private var showCleanupAlert = false
-    @Environment(\.themeColors) var theme
 
     var filteredExecutions: [(String, [ExecutionModel])] {
         var executions = viewModel.executions
@@ -36,14 +34,11 @@ struct ExecutionListView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            PageHeader("执行历史", themeManager: themeManager) {
-                SecondaryButton("清理记录") {
+            PageHeader("执行历史", icon: .clock) {
+                SecondaryButton("清理记录", icon: .broom) {
                     showCleanupAlert = true
                 }
             }
-            .padding(.horizontal, DesignToken.Spacing.space5)
-            .padding(.top, DesignToken.Spacing.space4)
-            .padding(.bottom, DesignToken.Spacing.space4)
 
             // Filters
             HStack(spacing: DesignToken.Spacing.space3) {
@@ -60,7 +55,7 @@ struct ExecutionListView: View {
                 } label: {
                     FilterChip(
                         title: selectedTaskFilter?.name ?? "全部任务",
-                        icon: "folder"
+                        icon: .folder
                     )
                 }
                 .menuStyle(.borderlessButton)
@@ -80,7 +75,7 @@ struct ExecutionListView: View {
                 } label: {
                     FilterChip(
                         title: selectedStatusFilter?.displayName ?? "全部状态",
-                        icon: "circle.grid.2x2"
+                        icon: .list
                     )
                 }
                 .menuStyle(.borderlessButton)
@@ -88,36 +83,38 @@ struct ExecutionListView: View {
                 Spacer()
             }
             .padding(.horizontal, DesignToken.Spacing.space6)
-            .padding(.bottom, DesignToken.Spacing.space4)
+            .padding(.vertical, DesignToken.Spacing.space4)
 
             // Content
             if filteredExecutions.isEmpty {
                 Spacer()
                 EmptyStateView(
-                    icon: "clock",
+                    icon: .clock,
                     title: "暂无执行记录",
                     description: "任务执行后会在这里显示历史记录"
                 )
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVStack(spacing: DesignToken.Spacing.space4, content: {
+                    LazyVStack(spacing: DesignToken.Spacing.space5, content: {
                         ForEach(filteredExecutions, id: \.0) { dateGroup in
                             VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
                                 Text(dateGroup.0)
-                                    .font(DesignToken.Typography.uiFont(size: 13, weight: .semibold))
-                                    .foregroundColor(theme.textTertiary)
-                                    .textCase(.uppercase)
+                                    .font(DesignToken.Typography.uiFont(size: 13, weight: .bold))
+                                    .foregroundColor(DesignToken.Colors.inkSoft)
 
                                 VStack(spacing: 0) {
                                     ForEach(Array(dateGroup.1.enumerated()), id: \.element.id) { index, execution in
                                         ExecutionRow(execution: execution)
                                         if index < dateGroup.1.count - 1 {
-                                            Divider().background(theme.borderSubtle)
+                                            Rectangle()
+                                                .fill(DesignToken.Colors.divider)
+                                                .frame(height: 1)
+                                                .padding(.horizontal, DesignToken.Spacing.space3)
                                         }
                                     }
                                 }
-                                .liquidGlassCard()
+                                .inkCard()
                             }
                         }
                     })
@@ -125,7 +122,7 @@ struct ExecutionListView: View {
                 }
             }
         }
-        .background(theme.background)
+        .background(DesignToken.Colors.paper)
         .alert("清理记录", isPresented: $showCleanupAlert) {
             Button("取消", role: .cancel) { }
             Button("清理", role: .destructive) {
@@ -137,31 +134,29 @@ struct ExecutionListView: View {
     }
 }
 
+/// 筛选芯片 — 墨框纸片按钮，悬停染悬浮蓝。
 struct FilterChip: View {
     let title: String
-    let icon: String
+    let icon: SketchIcon.Name
     @State private var isHovered = false
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack(spacing: DesignToken.Spacing.space2) {
-            Image(systemName: icon)
-                .font(.system(size: 12))
+            SketchIcon(icon, size: 15, weight: 1.3)
             Text(title)
-                .font(DesignToken.Typography.uiFont(size: 13))
-            Image(systemName: "chevron.down")
-                .font(.system(size: 10))
+                .font(DesignToken.Typography.uiFont(size: 13, weight: .medium))
+            SketchIcon(.chevronDown, size: 13, weight: 1.3, color: DesignToken.Colors.inkSoft)
         }
-        .foregroundColor(isHovered ? theme.textPrimary : theme.textSecondary)
+        .foregroundColor(DesignToken.Colors.ink)
         .padding(.horizontal, DesignToken.Spacing.space3)
         .padding(.vertical, DesignToken.Spacing.space2)
         .background(
-            theme.surfaceSecondary.opacity(isHovered ? 0.8 : 0.4)
+            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                .fill(isHovered ? DesignToken.Colors.blueHover : DesignToken.Colors.paper)
         )
-        .clipShape(Capsule())
         .overlay(
-            Capsule()
-                .stroke(isHovered ? theme.accent.opacity(0.5) : theme.borderSubtle, lineWidth: 1)
+            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.border)
         )
         .animation(DesignToken.Motion.hover, value: isHovered)
         .onHover { hovering in

@@ -3,23 +3,18 @@ import SwiftUI
 // MARK: - Settings View
 
 struct SettingsView: View {
-    @Bindable var themeManager: ThemeManager
     @State private var settings = AppSettings()
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            PageHeader("设置", themeManager: themeManager)
-                .padding(.horizontal, DesignToken.Spacing.space5)
-                .padding(.top, DesignToken.Spacing.space4)
-                .padding(.bottom, DesignToken.Spacing.space4)
+            PageHeader("设置", icon: .sliders)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
                     // Execution Engine
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-                        SectionHeader("执行引擎", icon: "gearshape.2")
+                        SectionHeader("执行引擎", icon: .gear)
 
                         VStack(spacing: 0) {
                             SettingsRow(
@@ -27,47 +22,48 @@ struct SettingsView: View {
                                 trailing: {
                                     Text("拒绝（等待上一个完成）")
                                         .font(DesignToken.Typography.uiFont(size: 13))
-                                        .foregroundColor(theme.textSecondary)
+                                        .foregroundColor(DesignToken.Colors.inkSoft)
                                 }
                             )
-                            Divider().background(theme.borderSubtle)
+                            SettingsDivider()
                             SettingsRow(
                                 title: "默认超时时间",
                                 trailing: {
                                     Text("300 秒")
                                         .font(DesignToken.Typography.uiFont(size: 14))
-                                        .foregroundColor(theme.textSecondary)
+                                        .foregroundColor(DesignToken.Colors.inkSoft)
                                 }
                             )
                         }
-                        .liquidGlassCard()
+                        .inkCard()
                     }
 
                     // Notifications
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-                        SectionHeader("通知", icon: "bell")
+                        SectionHeader("通知", icon: .bell)
 
                         VStack(spacing: 0) {
                             SettingsToggleRow(
                                 title: "任务执行失败时发送通知",
                                 isOn: $settings.notifyOnFailure
                             )
-                            Divider().background(theme.borderSubtle)
+                            SettingsDivider()
                             SettingsToggleRow(
                                 title: "任务执行成功时发送通知",
                                 isOn: $settings.notifyOnSuccess
                             )
-                            Divider().background(theme.borderSubtle)
+                            SettingsDivider()
                             SettingsToggleRow(
                                 title: "定时任务错过时发送通知",
                                 isOn: $settings.notifyOnMissedCron
-                            )                        }
-                        .liquidGlassCard()
+                            )
+                        }
+                        .inkCard()
                     }
 
                     // Data Retention
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-                        SectionHeader("数据保留", icon: "clock.arrow.circlepath")
+                        SectionHeader("数据保留", icon: .clock)
 
                         VStack(spacing: 0) {
                             SettingsRow(
@@ -77,72 +73,65 @@ struct SettingsView: View {
                                         TextField("", value: $settings.historyRetentionDays, format: .number)
                                             .textFieldStyle(.plain)
                                             .font(DesignToken.Typography.codeFont())
-                                            .foregroundColor(theme.textPrimary)
+                                            .foregroundColor(DesignToken.Colors.ink)
                                             .frame(width: 50)
                                             .multilineTextAlignment(.trailing)
                                         Text("天")
                                             .font(DesignToken.Typography.uiFont(size: 14))
-                                            .foregroundColor(theme.textSecondary)
+                                            .foregroundColor(DesignToken.Colors.inkSoft)
                                     }
                                 }
                             )
-                            Divider().background(theme.borderSubtle)
-                            SettingsRow(
+                            SettingsDivider()
+                            SettingsToggleRow(
                                 title: "启动时自动清理过期记录",
-                                trailing: {
-                                    Toggle("", isOn: $settings.autoCleanupOnLaunch)
-                                        .tint(theme.accent)
-                                        .accessibilityLabel("启动时自动清理过期记录")
-                                }
+                                isOn: $settings.autoCleanupOnLaunch
                             )
                         }
-                        .liquidGlassCard()
+                        .inkCard()
                     }
 
                     // MCP Service
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-                        SectionHeader("MCP 服务", icon: "server.rack")
+                        SectionHeader("MCP 服务", icon: .server)
 
                         VStack(spacing: 0) {
                             SettingsRow(
                                 title: "服务状态",
                                 trailing: {
                                     HStack(spacing: 6) {
-                                        Circle()
-                                            .fill(DesignToken.Colors.statusSuccess)
-                                            .frame(width: 8, height: 8)
-                                            .shadow(color: DesignToken.Colors.statusSuccess.opacity(0.6), radius: 4)
+                                        StatusDot(color: DesignToken.Colors.green, filled: true, size: 9)
                                         Text("运行中")
                                             .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
-                                            .foregroundColor(DesignToken.Colors.statusSuccess)
+                                            .foregroundColor(DesignToken.Colors.inkSoft)
                                     }
                                 }
                             )
-                            Divider().background(theme.borderSubtle)
+                            SettingsDivider()
                             SettingsRow(
                                 title: "通信方式",
                                 trailing: {
                                     Text("stdio（本地通信）")
                                         .font(DesignToken.Typography.uiFont(size: 14))
-                                        .foregroundColor(theme.textSecondary)
+                                        .foregroundColor(DesignToken.Colors.inkSoft)
                                 }
                             )
-                            Divider().background(theme.borderSubtle)
+                            SettingsDivider()
                             SettingsRow(
                                 title: "已连接客户端",
                                 trailing: {
                                     Text("2")
                                         .font(DesignToken.Typography.uiFont(size: 14))
-                                        .foregroundColor(theme.textSecondary)
+                                        .foregroundColor(DesignToken.Colors.inkSoft)
                                 }
                             )
                         }
-                        .liquidGlassCard()
+                        .inkCard()
                     }
 
                     // About
                     VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
-                        SectionHeader("关于", icon: "info.circle")
+                        SectionHeader("关于", icon: .info)
 
                         VStack(spacing: 0) {
                             SettingsRow(
@@ -150,31 +139,40 @@ struct SettingsView: View {
                                 trailing: {
                                     Text("1.0.0")
                                         .font(DesignToken.Typography.uiFont(size: 14))
-                                        .foregroundColor(theme.textSecondary)
+                                        .foregroundColor(DesignToken.Colors.inkSoft)
                                 }
                             )
                         }
-                        .liquidGlassCard()
+                        .inkCard()
                     }
                 }
                 .padding(.horizontal, DesignToken.Spacing.space6)
-                .padding(.bottom, DesignToken.Spacing.space6)
+                .padding(.vertical, DesignToken.Spacing.space6)
             }
         }
-        .background(theme.background)
+        .background(DesignToken.Colors.paper)
+    }
+}
+
+/// 设置卡内分隔线 — 轻量 15% 墨线，两端留白。
+struct SettingsDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(DesignToken.Colors.divider)
+            .frame(height: 1)
+            .padding(.horizontal, DesignToken.Spacing.space3)
     }
 }
 
 struct SettingsRow<Trailing: View>: View {
     let title: String
     @ViewBuilder let trailing: () -> Trailing
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack {
             Text(title)
                 .font(DesignToken.Typography.uiFont(size: 14))
-                .foregroundColor(theme.textPrimary)
+                .foregroundColor(DesignToken.Colors.ink)
 
             Spacer()
 
@@ -188,21 +186,19 @@ struct SettingsRow<Trailing: View>: View {
 struct SettingsToggleRow: View {
     let title: String
     @Binding var isOn: Bool
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack {
             Text(title)
                 .font(DesignToken.Typography.uiFont(size: 14))
-                .foregroundColor(theme.textPrimary)
+                .foregroundColor(DesignToken.Colors.ink)
 
             Spacer()
 
-            Toggle("", isOn: $isOn)
-                .tint(theme.accent)
-                .accessibilityLabel(title)
+            InkToggle(isOn: $isOn)
         }
         .padding(.horizontal, DesignToken.Spacing.space4)
         .padding(.vertical, DesignToken.Spacing.space3 + 2)
+        .accessibilityElement(children: .combine)
     }
 }

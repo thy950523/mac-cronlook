@@ -40,7 +40,7 @@ final class MCPServerTests: XCTestCase {
         let result = try XCTUnwrap(response["result"] as? [String: Any])
         XCTAssertEqual(result["protocolVersion"] as? String, "2025-03-26")
         let info = try XCTUnwrap(result["serverInfo"] as? [String: Any])
-        XCTAssertEqual(info["name"] as? String, "TaskScheduler")
+        XCTAssertEqual(info["name"] as? String, "CronRelay")
         let capabilities = try XCTUnwrap(result["capabilities"] as? [String: Any])
         XCTAssertNotNil(capabilities["tools"])
     }

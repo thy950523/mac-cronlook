@@ -1,87 +1,67 @@
 import SwiftUI
 import Foundation
 
-// MARK: - Theme Manager
-
-@Observable
-class ThemeManager: ObservableObject {
-    var colorScheme: ColorScheme? = nil
-    var isDarkMode: Bool = true {
-        didSet {
-            colorScheme = isDarkMode ? .dark : .light
-        }
-    }
-
-    func toggle() {
-        isDarkMode.toggle()
-    }
-}
+// MARK: - Design Tokens — CronRelay 墨线手绘设计系统
+//
+// 视觉原则（与 App 图标同源）：
+// · 大色块 + 高对比度墨色线稿，界面底色为象牙白"纸面"。
+// · 禁用渐变与透明度色块；唯一的"阴影"是 100% 不透明的硬位移阴影。
+// · 圆角统一 6 / 8pt，模拟马克笔圆头的钝感。
+// · 状态色：绿（马克笔绿，加深可作线条色）= 成功/运行，锈红 = 失败/错误，芥末黄 = 等待/暂停。
 
 // MARK: - Design Tokens
 
 enum DesignToken {
-    // MARK: Colors - Light Theme
-    enum Light {
-        static let background = Color.white
-        static let surfacePrimary = Color.white
-        static let surfaceSecondary = Color(hex: "F5F5F7")
-        static let surfaceElevated = Color.white
-
-        static let border = Color(hex: "D1D1D6")
-        static let borderSubtle = Color(hex: "E5E5EA")
-
-        static let textPrimary = Color(hex: "1D1D1F")
-        static let textSecondary = Color(hex: "48484A")
-        static let textTertiary = Color(hex: "AEAEB2")
-
-        static let accent = Color(hex: "0071E3")
-        static let accentLight = Color(hex: "007AFF")
-        static let accentDim = Color(hex: "0071E3").opacity(0.12)
-
-        static let glassTint = Color.white.opacity(0.90)
-        static let glassBorder = Color.white.opacity(0.5)
-    }
-
-    // MARK: Colors - Dark Theme
-    enum Dark {
-        static let background = Color(hex: "1C1C1E")
-        static let surfacePrimary = Color(hex: "2C2C2E")
-        static let surfaceSecondary = Color(hex: "3A3A3C")
-        static let surfaceElevated = Color(hex: "48484A")
-
-        static let border = Color(hex: "545458")
-        static let borderSubtle = Color(hex: "38383A")
-
-        static let textPrimary = Color.white
-        static let textSecondary = Color(hex: "ABABAB")
-        static let textTertiary = Color(hex: "636366")
-
-        static let accent = Color(hex: "0A84FF")
-        static let accentLight = Color(hex: "40A9FF")
-        static let accentDim = Color(hex: "0A84FF").opacity(0.15)
-
-        static let glassTint = Color.white.opacity(0.08)
-        static let glassBorder = Color.white.opacity(0.18)
-    }
-
-    // MARK: Status Colors (shared across themes)
+    // MARK: Colors
     enum Colors {
-        static let statusSuccess = Color(hex: "34C759")
-        static let statusFailed = Color(hex: "FF453A")
-        static let statusRunning = Color(hex: "0A84FF")
-        static let statusWarning = Color(hex: "FF9F0A")
-        static let statusPending = Color(hex: "8E8E93")
-        static let statusDisabled = Color(hex: "48484A")
+        /// 纸面象牙白 — 窗口底色、卡片、输入框
+        static let paper = Color(hex: "FAF9F5")
+        /// 纯白 — 侧边栏选中"纸片"与需要从纸面上跳出的内衬
+        static let paperBright = Color.white
+        /// 墨黑 — 标题、正文，界面的骨架（仅用于文字，保持高对比）
+        static let ink = Color(hex: "141413")
+        /// 描线墨 — 边框/分割线/图标线条；比纯墨柔一档，纯黑边框过于突兀
+        static let line = Color(hex: "141413").opacity(0.8)
+        /// 硬阴影墨 — 灰阶化：保留纸片层次，但不再漆黑
+        static let inkShadow = Color(hex: "141413").opacity(0.55)
+        /// 暖灰 — 次级文字（实色，不用透明度）
+        static let inkSoft = Color(hex: "57554F")
+        /// 浅暖灰 — 三级/辅助文字（对比度 ≥4.5:1 于纸面）
+        static let inkFaint = Color(hex: "6F6D66")
 
-        static let typeScript = Color(hex: "98989D")
-        static let typePython = Color(hex: "3776AB")
-        static let typeHTTP = Color(hex: "30D158")
+        /// 品牌浅蓝 — 侧边栏底色、主按钮、选中态（降饱和版本，更沉稳）
+        static let blue = Color(hex: "B3D1EC")
+        /// 悬浮蓝 — 列表悬停、次级按钮按下
+        static let blueHover = Color(hex: "C5E3F5")
+        /// 极浅蓝晕染 — 展开详情、次级信息区的底色（实色，不用透明度）
+        static let blueWash = Color(hex: "EAF1F8")
 
-        static let brandGradient = LinearGradient(
-            colors: [Color(hex: "0A84FF"), Color(hex: "5E5CE6")],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        /// 马克笔绿 — 成功 / 运行中（加深版：纸面线条对比度约 3.8:1，与锈红同量级）
+        static let green = Color(hex: "3E8E5A")
+        /// 铁锈红 — 失败 / 错误
+        static let rust = Color(hex: "D97871")
+        /// 柔和芥末黄 — 等待 / 暂停 / 重试
+        static let yellow = Color(hex: "F3D78A")
+
+        /// 轻量分割线 — 墨色 15%，避免满屏黑线
+        static let divider = Color(hex: "141413").opacity(0.15)
+
+        // 状态语义别名（模型层与视图层共用一套口径）
+        static let statusSuccess = green
+        static let statusRunning = green
+        static let statusFailed = rust
+        static let statusTimeout = rust
+        static let statusWarning = yellow
+        static let statusPending = yellow
+        static let statusDisabled = inkFaint
+    }
+
+    // MARK: Line Widths
+    enum Line {
+        /// 核心组件硬边框：2px
+        static let border: CGFloat = 2
+        /// 徽章等小件的边框（1.5 显得涂鸦感重，压细到 1.2）
+        static let borderThin: CGFloat = 1.2
     }
 
     // MARK: Spacing
@@ -97,99 +77,40 @@ enum DesignToken {
         static let space12: CGFloat = 48
     }
 
-    // MARK: Radius
+    // MARK: Radius — 小圆角，马克笔圆头的钝感
     enum Radius {
-        static let sm: CGFloat = 8
-        static let md: CGFloat = 12
-        static let lg: CGFloat = 16
-        static let xl: CGFloat = 20
+        static let sm: CGFloat = 6
+        static let md: CGFloat = 8
+    }
+
+    // MARK: Hard Shadow — 100% 不透明硬位移阴影的唯一出处
+    enum HardShadow {
+        /// 主按钮 2px
+        static let press: CGFloat = 2
+        /// 悬浮卡片 3px
+        static let float: CGFloat = 3
     }
 
     // MARK: Motion
     enum Motion {
         static let hover = Animation.easeInOut(duration: 0.15)
-        static let press = Animation.spring(response: 0.3, dampingFraction: 0.6)
+        static let press = Animation.spring(response: 0.28, dampingFraction: 0.7)
         static let selection = Animation.spring(response: 0.35, dampingFraction: 0.8)
         static let expand = Animation.spring(response: 0.4, dampingFraction: 0.85)
     }
 
-    // MARK: Typography
+    // MARK: Typography — SF Pro 界面 / SF Mono 数据
     enum Typography {
-        static let fontCode = "SF Mono"
+        /// 全局字号缩放：整体放大 10%（用户要求"字体稍微调大"，改这一个系数即可整体微调）
+        static let scale: CGFloat = 1.1
 
         static func uiFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            .system(size: size, weight: weight, design: .default)
+            .system(size: size * scale, weight: weight, design: .default)
         }
 
         static func codeFont(size: CGFloat = 13) -> Font {
-            .system(size: size, design: .monospaced)
+            .system(size: size * scale, design: .monospaced)
         }
-    }
-}
-
-// MARK: - Theme-aware Color Environment
-
-struct ThemeColors {
-    let background: Color
-    let surfacePrimary: Color
-    let surfaceSecondary: Color
-    let surfaceElevated: Color
-    let border: Color
-    let borderSubtle: Color
-    let textPrimary: Color
-    let textSecondary: Color
-    let textTertiary: Color
-    let accent: Color
-    let accentLight: Color
-    let accentDim: Color
-    let glassTint: Color
-    let glassBorder: Color
-
-    static let light = ThemeColors(
-        background: DesignToken.Light.background,
-        surfacePrimary: DesignToken.Light.surfacePrimary,
-        surfaceSecondary: DesignToken.Light.surfaceSecondary,
-        surfaceElevated: DesignToken.Light.surfaceElevated,
-        border: DesignToken.Light.border,
-        borderSubtle: DesignToken.Light.borderSubtle,
-        textPrimary: DesignToken.Light.textPrimary,
-        textSecondary: DesignToken.Light.textSecondary,
-        textTertiary: DesignToken.Light.textTertiary,
-        accent: DesignToken.Light.accent,
-        accentLight: DesignToken.Light.accentLight,
-        accentDim: DesignToken.Light.accentDim,
-        glassTint: DesignToken.Light.glassTint,
-        glassBorder: DesignToken.Light.glassBorder
-    )
-
-    static let dark = ThemeColors(
-        background: DesignToken.Dark.background,
-        surfacePrimary: DesignToken.Dark.surfacePrimary,
-        surfaceSecondary: DesignToken.Dark.surfaceSecondary,
-        surfaceElevated: DesignToken.Dark.surfaceElevated,
-        border: DesignToken.Dark.border,
-        borderSubtle: DesignToken.Dark.borderSubtle,
-        textPrimary: DesignToken.Dark.textPrimary,
-        textSecondary: DesignToken.Dark.textSecondary,
-        textTertiary: DesignToken.Dark.textTertiary,
-        accent: DesignToken.Dark.accent,
-        accentLight: DesignToken.Dark.accentLight,
-        accentDim: DesignToken.Dark.accentDim,
-        glassTint: DesignToken.Dark.glassTint,
-        glassBorder: DesignToken.Dark.glassBorder
-    )
-}
-
-// MARK: - Theme Environment Key
-
-private struct ThemeColorsKey: EnvironmentKey {
-    static let defaultValue: ThemeColors = .dark
-}
-
-extension EnvironmentValues {
-    var themeColors: ThemeColors {
-        get { self[ThemeColorsKey.self] }
-        set { self[ThemeColorsKey.self] = newValue }
     }
 }
 

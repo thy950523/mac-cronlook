@@ -5,12 +5,10 @@ import SwiftUI
 struct TaskDetailView: View {
     let task: TaskModel
     @Bindable var viewModel: TaskSchedulerViewModel
-    @Bindable var themeManager: ThemeManager
     @State private var showEdit = false
     @State private var showDeleteAlert = false
     @State private var isBackHovered = false
     @State private var isViewAllHovered = false
-    @Environment(\.themeColors) var theme
 
     var taskExecutions: [ExecutionModel] {
         viewModel.executionsForTask(task)
@@ -34,134 +32,157 @@ struct TaskDetailView: View {
         VStack(spacing: 0) {
             // 置顶头部：返回/编辑/删除按钮不随内容滚动，始终可见
             HStack {
-                    VStack(alignment: .leading, spacing: DesignToken.Spacing.space1) {                        HStack {
-                            Button {
-                                viewModel.selectedTask = nil
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "chevron.left")
-                                        .font(.system(size: 12, weight: .semibold))
-                                    Text("返回")
-                                        .font(DesignToken.Typography.uiFont(size: 14))
-                                }
-                                .foregroundColor(theme.accent)
-                                .padding(.horizontal, DesignToken.Spacing.space2)
-                                .padding(.vertical, 6)
-                                .background(
-                                    RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                                        .fill(isBackHovered ? theme.accent.opacity(0.1) : Color.clear)
-                                )
-                            }
-                            .buttonStyle(PressableButtonStyle(pressedScale: 0.95))
-                            .onHover { hovering in
-                                withAnimation(DesignToken.Motion.hover) {
-                                    isBackHovered = hovering
-                                }
-                            }
+                VStack(alignment: .leading, spacing: DesignToken.Spacing.space2) {
+                    Button {
+                        viewModel.selectedTask = nil
+                    } label: {
+                        HStack(spacing: 4) {
+                            SketchIcon(.chevronLeft, size: 14, weight: 1.3)
+                            Text("返回")
+                                .font(DesignToken.Typography.uiFont(size: 13, weight: .medium))
                         }
-
-                        Text(task.name)
-                            .font(DesignToken.Typography.uiFont(size: 24, weight: .bold))
-                            .foregroundColor(theme.textPrimary)
-
-                        if let desc = task.description, !desc.isEmpty {
-                            Text(desc)
-                                .font(DesignToken.Typography.uiFont(size: 14))
-                                .foregroundColor(theme.textSecondary)
+                        .foregroundColor(DesignToken.Colors.ink)
+                        .padding(.horizontal, DesignToken.Spacing.space2)
+                        .padding(.vertical, 6)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                .fill(isBackHovered ? DesignToken.Colors.blueHover : DesignToken.Colors.paper)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin)
+                        )
+                    }
+                    .buttonStyle(InkFlatButtonStyle())
+                    .onHover { hovering in
+                        withAnimation(DesignToken.Motion.hover) {
+                            isBackHovered = hovering
                         }
                     }
 
-                    Spacer()
+                    HStack(spacing: DesignToken.Spacing.space3) {
+                        // 类型贴纸章 — 与 PageHeader 的页面图标同一语言
+                        SketchIcon(task.type.sketchIcon, size: 18)
+                            .frame(width: 34, height: 34)
+                            .background(
+                                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                    .fill(DesignToken.Colors.blue)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                    .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin)
+                            )
 
-                    ThemeToggleButton(isDarkMode: $themeManager.isDarkMode)
+                        VStack(alignment: .leading, spacing: DesignToken.Spacing.space1) {
+                            Text(task.name)
+                                .font(DesignToken.Typography.uiFont(size: 24, weight: .bold))
+                                .foregroundColor(DesignToken.Colors.ink)
 
-                    HStack(spacing: DesignToken.Spacing.space2) {
-                        SecondaryButton("编辑") {
-                            showEdit = true
-                        }
-                        SecondaryButton("删除", tone: .destructive) {
-                            showDeleteAlert = true
+                            if let desc = task.description, !desc.isEmpty {
+                                Text(desc)
+                                    .font(DesignToken.Typography.uiFont(size: 14))
+                                    .foregroundColor(DesignToken.Colors.inkSoft)
+                            }
                         }
                     }
                 }
-                .padding(.horizontal, DesignToken.Spacing.space5)
-                .padding(.vertical, DesignToken.Spacing.space3)
-                .liquidGlassCard(cornerRadius: DesignToken.Radius.xl)
-                .padding(.horizontal, DesignToken.Spacing.space6)
-                .padding(.top, DesignToken.Spacing.space4)
-                .padding(.bottom, DesignToken.Spacing.space2)
+
+                Spacer()
+
+                HStack(spacing: DesignToken.Spacing.space2) {
+                    SecondaryButton("编辑", icon: .pencil) {
+                        showEdit = true
+                    }
+                    SecondaryButton("删除", icon: .trash, tone: .destructive) {
+                        showDeleteAlert = true
+                    }
+                }
+            }
+            .padding(.horizontal, DesignToken.Spacing.space6)
+            .padding(.vertical, DesignToken.Spacing.space4)
+            .background(DesignToken.Colors.paper)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(DesignToken.Colors.line)
+                    .frame(height: DesignToken.Line.border)
+            }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: DesignToken.Spacing.space6) {
+                VStack(alignment: .leading, spacing: DesignToken.Spacing.space5) {
 
                 // Stats
                 let runningCount = taskExecutions.filter { $0.status == .running }.count
                 let pendingCount = taskExecutions.filter { $0.status == .pending }.count
 
                 HStack(spacing: DesignToken.Spacing.space3) {
-                    StatCard("运行中", value: "\(runningCount)", color: DesignToken.Colors.statusRunning)
-                    StatCard("待执行", value: "\(pendingCount)", color: DesignToken.Colors.statusWarning)
-                    StatCard("成功", value: "\(successCount)", color: DesignToken.Colors.statusSuccess)
-                    StatCard("失败", value: "\(failedCount)", color: DesignToken.Colors.statusFailed)
+                    StatCard("运行中", value: "\(runningCount)", color: DesignToken.Colors.green)
+                    StatCard("待执行", value: "\(pendingCount)", color: DesignToken.Colors.yellow)
+                    StatCard("成功", value: "\(successCount)", color: DesignToken.Colors.green)
+                    StatCard("失败", value: "\(failedCount)", color: DesignToken.Colors.rust)
                 }
 
                 if avgDuration > 0 {
                     HStack(spacing: DesignToken.Spacing.space3) {
-                        StatCard("平均耗时", value: String(format: "%.1fs", avgDuration), color: DesignToken.Colors.statusRunning)
+                        StatCard("平均耗时", value: String(format: "%.1fs", avgDuration), color: DesignToken.Colors.blue)
                         let rate = taskExecutions.isEmpty ? 0 : Double(successCount) / Double(successCount + failedCount) * 100
-                        StatCard("成功率", value: String(format: "%.0f%%", rate), color: DesignToken.Colors.statusSuccess)
+                        StatCard("成功率", value: String(format: "%.0f%%", rate), color: DesignToken.Colors.green)
                         Spacer().frame(maxWidth: .infinity)
                         Spacer().frame(maxWidth: .infinity)
                     }
                 }
 
-                Divider().background(theme.borderSubtle)
-
                 // Configuration
-                SectionHeader("任务配置", icon: "gearshape.2")
-                    .padding(.top, DesignToken.Spacing.space2)
+                SectionHeader("任务配置", icon: .gear)
 
                 VStack(spacing: 0) {
                     ConfigRow(label: "类型", value: task.type.displayName)
+                    ConfigDivider()
                     ConfigRow(label: "触发方式", value: task.trigger.displayName)
                     if task.trigger == .cron, let expr = task.cronExpression {
+                        ConfigDivider()
                         ConfigRow(label: "Cron 表达式", value: expr, isCode: true)
                     }
+                    ConfigDivider()
                     ConfigRow(label: "超时时间", value: "\(task.timeoutSeconds) 秒")
                     if task.retryCount > 0 {
+                        ConfigDivider()
                         ConfigRow(label: "失败重试", value: "\(task.retryCount) 次，间隔 \(task.retryInterval) 秒")
                     }
-                    ConfigRow(label: "状态", value: task.enabled ? "已启用" : "已禁用")
+                    ConfigDivider()
+                    ConfigRow(label: "状态", value: task.enabled ? "已启用" : "已停用")
                 }
-                .liquidGlassCard()
+                .inkCard()
 
                 // Task content
                 if task.type == .shell || task.type == .python {
-                    SectionHeader("命令内容", icon: "terminal")
+                    SectionHeader("命令内容", icon: .terminal)
                     CodeBlock(code: task.command ?? "", language: task.scriptInterpreter)
                 } else if task.type == .http {
-                    SectionHeader("请求配置", icon: "network")
+                    SectionHeader("请求配置", icon: .globe)
                     VStack(spacing: 0) {
                         ConfigRow(label: "URL", value: task.url ?? "", isCode: true)
+                        ConfigDivider()
                         ConfigRow(label: "方法", value: task.method ?? "GET")
                     }
-                    .liquidGlassCard()
+                    .inkCard()
                 }
 
                 // Recent executions
                 if !taskExecutions.isEmpty {
-                    SectionHeader("最近执行", icon: "clock")
-                        .padding(.top, DesignToken.Spacing.space2)
+                    SectionHeader("最近执行", icon: .clock)
 
                     VStack(spacing: 0) {
                         ForEach(Array(taskExecutions.prefix(5).enumerated()), id: \.element.id) { index, execution in
                             ExecutionRow(execution: execution)
                             if index < min(4, taskExecutions.count - 1) {
-                                Divider().background(theme.borderSubtle)
+                                Rectangle()
+                                    .fill(DesignToken.Colors.divider)
+                                    .frame(height: 1)
+                                    .padding(.horizontal, DesignToken.Spacing.space3)
                             }
                         }
                     }
-                    .liquidGlassCard()
+                    .inkCard()
 
                     HStack {
                         Spacer()
@@ -170,19 +191,22 @@ struct TaskDetailView: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text("查看全部执行历史")
-                                    .font(DesignToken.Typography.uiFont(size: 13))
-                                Image(systemName: "arrow.right")
-                                    .font(.system(size: 12))
+                                    .font(DesignToken.Typography.uiFont(size: 13, weight: .medium))
+                                SketchIcon(.arrowRight, size: 14, weight: 1.3)
                             }
-                            .foregroundColor(theme.accent)
+                            .foregroundColor(DesignToken.Colors.ink)
                             .padding(.horizontal, DesignToken.Spacing.space2)
                             .padding(.vertical, 6)
                             .background(
                                 RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
-                                    .fill(isViewAllHovered ? theme.accent.opacity(0.12) : theme.accent.opacity(0.06))
+                                    .fill(isViewAllHovered ? DesignToken.Colors.blueHover : DesignToken.Colors.paper)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                                    .stroke(DesignToken.Colors.line, lineWidth: DesignToken.Line.borderThin)
                             )
                         }
-                        .buttonStyle(PressableButtonStyle(pressedScale: 0.96))
+                        .buttonStyle(InkFlatButtonStyle())
                         .onHover { hovering in
                             withAnimation(DesignToken.Motion.hover) {
                                 isViewAllHovered = hovering
@@ -194,16 +218,16 @@ struct TaskDetailView: View {
                 // Run button
                 HStack {
                     Spacer()
-                    PrimaryButton("立即执行", icon: "bolt.fill") {
+                    PrimaryButton("立即执行", icon: .bolt) {
                         viewModel.runTask(task)
                     }
-                    .padding(.top, DesignToken.Spacing.space4)
+                    .padding(.top, DesignToken.Spacing.space3)
                 }
             }
             .padding(DesignToken.Spacing.space6)
                 }
             }
-            .background(theme.background)
+            .background(DesignToken.Colors.paper)
             .sheet(isPresented: $showEdit) {
             TaskFormView(viewModel: viewModel, mode: .edit(task))
         }
@@ -219,27 +243,36 @@ struct TaskDetailView: View {
     }
 }
 
+/// 配置卡内分隔线
+struct ConfigDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(DesignToken.Colors.divider)
+            .frame(height: 1)
+            .padding(.horizontal, DesignToken.Spacing.space3)
+    }
+}
+
 struct ConfigRow: View {
     let label: String
     let value: String
     var isCode: Bool = false
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         HStack {
             Text(label)
                 .font(DesignToken.Typography.uiFont(size: 14))
-                .foregroundColor(theme.textSecondary)
-                .frame(width: 100, alignment: .leading)
+                .foregroundColor(DesignToken.Colors.inkSoft)
+                .frame(width: 110, alignment: .leading)
 
             if isCode {
                 Text(value)
                     .font(DesignToken.Typography.codeFont())
-                    .foregroundColor(theme.textPrimary)
+                    .foregroundColor(DesignToken.Colors.ink)
             } else {
                 Text(value)
                     .font(DesignToken.Typography.uiFont(size: 14))
-                    .foregroundColor(theme.textPrimary)
+                    .foregroundColor(DesignToken.Colors.ink)
             }
 
             Spacer()
@@ -249,30 +282,35 @@ struct ConfigRow: View {
     }
 }
 
+/// 执行记录行 — 点击展开输出详情。
 struct ExecutionRow: View {
     let execution: ExecutionModel
     @State private var isExpanded = false
     @State private var isHovered = false
-    @Environment(\.themeColors) var theme
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: DesignToken.Spacing.space3) {
-                StatusBadge(execution.status, compact: true)
+                StatusBadge(execution.status, compact: false)
 
                 Text(execution.taskName)
                     .font(DesignToken.Typography.uiFont(size: 14, weight: .medium))
-                    .foregroundColor(theme.textPrimary)
+                    .foregroundColor(DesignToken.Colors.ink)
                     .lineLimit(1)
 
                 if execution.attempt > 1 {
                     Text("重试 \(execution.attempt - 1)")
-                        .font(DesignToken.Typography.uiFont(size: 10, weight: .medium))
-                        .foregroundColor(DesignToken.Colors.statusWarning)
+                        .font(DesignToken.Typography.uiFont(size: 10, weight: .bold))
+                        .foregroundColor(DesignToken.Colors.ink)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(
-                            Capsule().fill(DesignToken.Colors.statusWarning.opacity(0.12))
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(DesignToken.Colors.yellow)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 4)
+                                .stroke(DesignToken.Colors.line, lineWidth: 1)
                         )
                 }
 
@@ -281,23 +319,24 @@ struct ExecutionRow: View {
                 if let started = execution.startedAt {
                     Text(formatTime(started))
                         .font(DesignToken.Typography.uiFont(size: 12))
-                        .foregroundColor(theme.textTertiary)
+                        .foregroundColor(DesignToken.Colors.inkFaint)
                 }
 
                 if execution.durationSeconds > 0 {
                     Text(String(format: "%.1fs", execution.durationSeconds))
                         .font(DesignToken.Typography.codeFont(size: 12))
-                        .foregroundColor(theme.textSecondary)
+                        .foregroundColor(DesignToken.Colors.inkSoft)
                 }
 
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12))
-                    .foregroundColor(isHovered ? theme.textSecondary : theme.textTertiary)
+                SketchIcon(.chevronDown, size: 14, weight: 1.3,
+                           color: isHovered ? DesignToken.Colors.ink : DesignToken.Colors.inkFaint)
                     .rotationEffect(.degrees(isExpanded ? 180 : 0))
             }
-            .padding(DesignToken.Spacing.space4)
+            .padding(.horizontal, DesignToken.Spacing.space4)
+            .padding(.vertical, DesignToken.Spacing.space3)
             .background(
-                theme.textPrimary.opacity(isHovered ? 0.03 : 0)
+                RoundedRectangle(cornerRadius: DesignToken.Radius.sm)
+                    .fill(isHovered ? DesignToken.Colors.blueHover : Color.clear)
             )
             .contentShape(Rectangle())
             .onTapGesture {
@@ -316,33 +355,33 @@ struct ExecutionRow: View {
                 VStack(alignment: .leading, spacing: DesignToken.Spacing.space3) {
                     if let httpStatusCode = execution.httpStatusCode {
                         Text("HTTP 响应 · \(httpStatusCode)")
-                            .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
-                            .foregroundColor(theme.textTertiary)
+                            .font(DesignToken.Typography.uiFont(size: 11, weight: .bold))
+                            .foregroundColor(DesignToken.Colors.inkSoft)
                         if let body = execution.httpResponseBody, !body.isEmpty {
                             CodeBlock(code: body, language: nil)
                         } else {
                             Text("（无响应体）")
                                 .font(DesignToken.Typography.uiFont(size: 12))
-                                .foregroundColor(theme.textTertiary)
+                                .foregroundColor(DesignToken.Colors.inkFaint)
                         }
                     }
 
                     if let output = execution.output, !output.isEmpty {
                         Text("标准输出")
-                            .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
-                            .foregroundColor(theme.textTertiary)
+                            .font(DesignToken.Typography.uiFont(size: 11, weight: .bold))
+                            .foregroundColor(DesignToken.Colors.inkSoft)
                         CodeBlock(code: output, language: nil)
                     }
 
                     if let errorOutput = execution.errorOutput, !errorOutput.isEmpty {
                         Text("标准错误")
-                            .font(DesignToken.Typography.uiFont(size: 11, weight: .semibold))
-                            .foregroundColor(DesignToken.Colors.statusFailed)
+                            .font(DesignToken.Typography.uiFont(size: 11, weight: .bold))
+                            .foregroundColor(DesignToken.Colors.rust)
                         CodeBlock(code: errorOutput, language: nil)
                     }
                 }
                 .padding(DesignToken.Spacing.space4)
-                .background(Color.black.opacity(0.2))
+                .background(DesignToken.Colors.blueWash)
             }
         }
     }

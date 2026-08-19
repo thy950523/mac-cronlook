@@ -27,9 +27,9 @@ enum TaskType: String, CaseIterable, Identifiable, Codable {
 
     var color: Color {
         switch self {
-        case .shell: return DesignToken.Colors.typeScript
-        case .python: return DesignToken.Colors.typePython
-        case .http: return DesignToken.Colors.typeHTTP
+        case .shell: return DesignToken.Colors.ink
+        case .python: return DesignToken.Colors.ink
+        case .http: return DesignToken.Colors.ink
         }
     }
 }
@@ -92,7 +92,7 @@ enum ExecutionStatus: String, CaseIterable, Identifiable, Codable {
         case .running: return DesignToken.Colors.statusRunning
         case .success: return DesignToken.Colors.statusSuccess
         case .failed: return DesignToken.Colors.statusFailed
-        case .timeout: return DesignToken.Colors.statusWarning
+        case .timeout: return DesignToken.Colors.statusTimeout
         }
     }
 }
